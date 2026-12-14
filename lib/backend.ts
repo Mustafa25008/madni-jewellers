@@ -1,0 +1,30 @@
+import "server-only";
+
+export async function backendGet(path: `/api/${string}`, body?: object, session?: string) {
+  const backendUrl = process.env.BACKEND_URL;
+  const accessKey = process.env.BACKEND_ACCESS_KEY;
+  if (!backendUrl || !accessKey || !/^[a-f0-9]{64}$/.test(accessKey)) return null;
+
+  try {
+    const base = new URL(backendUrl);
+    const url = new URL(path, base);
+    const loopback = ["127.0.0.1", "localhost", "[::1]"].includes(url.hostname);
+    if (url.origin !== base.origin || url.username || url.password ||
+      (url.protocol !== "https:" && !(url.protocol === "http:" && loopback))) return null;
+
+    return await fetch(url, {
+      method: body ? "POST" : "GET",
+      body: body ? JSON.stringify(body) : undefined,
+      headers: {
+        Authorization: `Bearer ${accessKey}`,
+        "Content-Type": "application/json",
+        ...(session ? { "x-session": session } : {}),
+      },
+      cache: "no-store",
+      redirect: "error",
+      signal: AbortSignal.timeout(path === "/api/account/staff/image" || path.startsWith("/api/account/proofs/") ? 25000 : 6500),
+    });
+  } catch {
+    return null;
+  }
+}
