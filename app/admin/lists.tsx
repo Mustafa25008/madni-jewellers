@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { useState } from "react";
-import { Eye, Pencil, Search, Trash2 } from "lucide-react";
+import type { useExclusiveTransition } from "../../components/submission";
+import { useState, useRef, useEffect } from "react";
+import { Eye, Pencil, Search, Trash2, ChevronDown, X } from "lucide-react";
 import { ProductImage } from "../../components/product-image";
 import {
   Data,
@@ -17,13 +18,19 @@ import {
   purityOf,
   weightOf,
 } from "./shared";
-import { staffAction } from "./actions";
+import { Toast } from "./toast";
+import { changeProduct } from "./actions";
+import { ProductView } from "./product-view";
 
 export function Lists({
   data: d,
   page,
   tab,
+  saved,
+  transition,
 }: {
+  transition: ReturnType<typeof useExclusiveTransition>;
+  saved?: string;
   data: Data;
   page: number;
   tab: string;
@@ -31,12 +38,63 @@ export function Lists({
   const [query, search] = useState(""),
     [filter, select] = useState("All"),
     [options, set] = useState<Record<string, string>>({}),
-    [index, jump] = useState(0);
+    [requestedIndex, jump] = useState(0);
   const [customer, view] = useState<Data["customers"][number]>();
+  const [product, inspect] = useState<Data["products"][number]>();
   const products = tab === "products",
     customers = tab === "customers",
     payments = tab === "payments",
     orders = tab === "orders";
+  const [toast, notify] = useState(products && saved === "updated" ? "Product updated."
+    : products && saved === "created" ? "Product created." : "");
+  const [target, setTarget] = useState<Data["products"][number]>();
+  const [error, setError] = useState("");
+  const [busy, start] = transition;
+  const locks = useRef(new Set<string>());
+  const [changing, setChanging] = useState<ReadonlySet<string>>(new Set());
+  const [statusError, setStatusError] = useState("");
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (target) dialog.current?.showModal();
+  }, [target]);
+
+  async function updateStatus(id: string, active: boolean) {
+    const item = d.products.find(p => p._id === id);
+    if (!item || locks.current.has(id) || busy) return;
+    locks.current.add(id);
+    setChanging(new Set(locks.current));
+    setStatusError("");
+    notify("");
+    try {
+      const status = await changeProduct(id, active ? "activate" : "disable", item.updatedAt);
+      if (status === 200) notify(item.name + (active ? " activated." : " disabled."));
+      else setStatusError(item.name + ": " + (status === 409
+        ? "Product changed. Reload the list before trying again."
+        : "Could not update status. Please try again."));
+    } catch {
+      setStatusError(item.name + ": Could not confirm the change. Reload the list to check.");
+    } finally {
+      locks.current.delete(id);
+      setChanging(new Set(locks.current));
+    }
+  }
+
+  function deleteProduct(item: Data["products"][number]) {
+    if (busy || locks.current.has(item._id)) return;
+    notify("");
+    setError("");
+    start(async () => {
+      const status = await changeProduct(item._id, "delete", item.updatedAt).catch(() => 503);
+      if (status !== 200 && status !== 202) {
+        setError(status === 409 ? "Product changed. Reload the list before trying again."
+          : "Could not confirm the change. Reload the list to check.");
+        return;
+      }
+      setTarget(undefined);
+      if (status === 202) setError("Product deleted. Some Cloudinary photos could not be removed.");
+      else notify(item.name + " deleted.");
+    });
+  }
   const link = "/admin?tab=" + tab + "&page=" + page;
   const people = d.customers.slice();
   if (options.Sort === "Oldest") people.reverse();
@@ -44,11 +102,11 @@ export function Lists({
   const headers = products
     ? [
         "Product",
+        "SKU",
         "Category",
         "Purity",
         "Weight",
         "Price",
-        "Stock",
         "Status",
         "Actions",
       ]
@@ -79,45 +137,43 @@ export function Lists({
     ? d.products.map((p) => ({
         cells: [
           p.name,
+          p.sku || "—",
           p.category || "—",
           purityOf(p),
           weightOf(p),
           money(p.price),
-          p.stock == null ? "—" : p.stock + " pcs",
           statusOf(p),
         ],
         key: p._id,
-        extra: p.sku || p.slug,
         icon: <ProductImage product={p} />,
         actions: (
           <>
+            <button
+              type="button"
+              className="square"
+              disabled={changing.has(p._id)}
+              title="View product"
+              aria-label={"View " + p.name}
+              aria-haspopup="dialog"
+              onClick={() => inspect(p)}
+            >
+              <Eye />
+            </button>
             <Link
               className="square"
               aria-label={"Edit " + p.name}
+              aria-disabled={changing.has(p._id)}
+              tabIndex={changing.has(p._id) ? -1 : undefined}
+              onClick={e => { if (changing.has(p._id)) e.preventDefault(); }}
               href={link + "&edit=" + p._id}
             >
               <Pencil />
             </Link>
-            {p.published && (
-              <form
-                action={staffAction}
-                onSubmit={(e) => {
-                  if (!confirm("Move this product to drafts?"))
-                    e.preventDefault();
-                }}
-              >
-                <input type="hidden" name="action" value="archive" />
-                <input type="hidden" name="id" value={p._id} />
-                <input type="hidden" name="page" value={page} />
-                <button
-                  className="square danger"
-                  title="Move to drafts"
-                  aria-label="Move to drafts"
-                >
-                  <Trash2 />
-                </button>
-              </form>
-            )}
+            <button type="button" className="square danger" title="Delete product"
+              aria-label={"Delete " + p.name} aria-haspopup="dialog" disabled={changing.has(p._id)}
+              onClick={() => { setError(""); setTarget(p); }}>
+              <Trash2 />
+            </button>
           </>
         ),
       }))
@@ -133,7 +189,6 @@ export function Lists({
             "Active",
           ],
           key: c.email,
-          extra: "",
           icon: (
             <b className="avatar">
               {c.name
@@ -173,7 +228,6 @@ export function Lists({
                 o.status,
               ],
           key: o._id,
-          extra: "",
           icon: null,
           actions: (
             <Link
@@ -193,7 +247,7 @@ export function Lists({
   const filtered = rows.filter(
     (r, i) =>
       (filter === "All" || r.cells.at(-1) === filter) &&
-      [...r.cells, r.extra]
+      r.cells
         .join(" ")
         .toLowerCase()
         .includes(query.toLowerCase()) &&
@@ -207,6 +261,7 @@ export function Lists({
             : r.cells[headers.indexOf(k)] === v),
       ),
   );
+  const index = Math.min(requestedIndex, Math.max(0, Math.ceil(filtered.length / 8) - 1));
   function csv() {
     const blob = new Blob(
       [
@@ -366,6 +421,31 @@ export function Lists({
           {customer.orders} orders · {money(customer.spent)} paid
         </section>
       )}
+      <Toast message={toast} notify={notify} />
+      {statusError && <p role="alert">{statusError}</p>}
+      {error && !target && <p role="alert">{error}</p>}
+      {target && (
+        <dialog className="staffDialog" ref={dialog} aria-labelledby="deleteProductTitle"
+          onCancel={e => { e.preventDefault(); if (!busy) setTarget(undefined); }}>
+          <div className="mjHead">
+            <h2 id="deleteProductTitle">Delete product?</h2>
+            <button type="button" className="square" aria-label="Close" disabled={busy}
+              onClick={() => setTarget(undefined)}><X /></button>
+          </div>
+          <form onSubmit={e => { e.preventDefault(); deleteProduct(target); }}>
+            <p>Delete <strong>{target.name} {target.sku && "(" + target.sku + ")"}</strong> and its unshared photos permanently? This cannot be undone.</p>
+            {error && <p role="alert">{error}</p>}
+            <div className="tools">
+              <button type="button" disabled={busy} onClick={() => setTarget(undefined)}>Cancel</button>
+              <button className="danger" disabled={busy}>{busy ? "Deleting…" : "Delete product"}</button>
+            </div>
+          </form>
+        </dialog>
+      )}
+      {products && product && (
+        <ProductView product={product} editHref={link + "&edit=" + product._id}
+          onClose={() => inspect(undefined)} onSaved={() => notify("Product settings updated.")} />
+      )}
       <Table columns={headers}>
         {filtered.slice(index * 8, index * 8 + 8).map((r) => (
           <tr key={r.key}>
@@ -374,11 +454,19 @@ export function Lists({
                 {i === 0 ? (
                   <div className="line">
                     {r.icon}
-                    <div>
-                      {v}
-                      {r.extra && <p>{r.extra}</p>}
-                    </div>
+                    <div>{v}</div>
                   </div>
+                ) : products && headers[i] === "Status" ? (
+                  <span className="productStatus">
+                    <select className="staffStatus" disabled={changing.has(r.key)} aria-label={"Status for " + r.cells[0]}
+                      value={changing.has(r.key) ? "Updating…" : v} data-disabled={v === "Disabled"}
+                      onChange={e => void updateStatus(r.key, e.target.value === "Active")}>
+                      {changing.has(r.key) && <option>Updating…</option>}
+                      <option>Active</option>
+                      <option>Disabled</option>
+                    </select>
+                    <ChevronDown size={16} aria-hidden="true" />
+                  </span>
                 ) : ["Status", "Payment"].includes(headers[i]) ? (
                   <Tag value={v} />
                 ) : (
@@ -414,4 +502,3 @@ export function Lists({
     </>
   );
 }
-

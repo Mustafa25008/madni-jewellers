@@ -1,13 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { money, readList } from "../../../components/product-card";
-import type { Product } from "../../../lib/catalog";
+import { useBag } from "../../../components/use-bag";
+import { money } from "../../../components/product-card";
 
 export default function Cart() {
-  const [items, setItems] = useState<Product[]>([]);
-  useEffect(() => setItems(readList("bag")), []);
+  const { items, setItems, message } = useBag();
+  if (message) return <p className="container section" role="status">{message}</p>;
   function changeQuantity(slug: string, quantity: number) {
     const next = items.map(item => item.slug === slug ? { ...item, quantity } : item)
       .filter(item => item.quantity !== 0);

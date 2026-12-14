@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { cookies } from "next/headers";
 import { backendGet } from "../../lib/backend";
 import { Panel } from "./panel";
@@ -36,6 +37,7 @@ export default async function Admin({
   return (
     <Panel
       key={JSON.stringify(params)}
+      requestId={randomUUID()}
       data={data}
       params={params}
       page={page}

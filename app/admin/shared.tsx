@@ -4,13 +4,14 @@ import type { ReactNode } from "react";
 
 export type Item = Product & {
   _id: string;
+  createdAt?: string;
+  updatedAt?: string;
   sku?: string;
-  stock?: number;
-  threshold?: number;
   weight?: number;
   charges?: number;
   purity?: string;
   stone?: string;
+  stonePrice?: number;
   autoPrice?: boolean;
   featured?: boolean;
   arrival?: boolean;
@@ -97,14 +98,7 @@ export const states = [
   "Delivered",
   "Cancelled",
 ];
-export const statusOf = (p: Item) =>
-  !p.published
-    ? "Draft"
-    : p.stock === 0
-      ? "Out of stock"
-      : p.stock != null && p.stock <= (p.threshold ?? 3)
-        ? "Low stock"
-        : "Active";
+export const statusOf = (p: Item) => p.published ? "Active" : "Disabled";
 export const purityOf = (p: Item) =>
   p.purity || p.material?.match(/\d{2}K/i)?.[0] || "—";
 export const weightOf = (p: Item) =>
@@ -153,4 +147,3 @@ export function Table({
     </div>
   );
 }
-

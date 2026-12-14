@@ -63,6 +63,15 @@ export async function saveReceiving(form: FormData) {
   return result?.status ?? 503;
 }
 
+export async function changeProduct(id: string, operation: "activate" | "disable" | "delete" | "settings", revision?: string,
+  settings?: { featured: boolean; arrival: boolean; allowCod: boolean }) {
+  const token = (await cookies()).get("mj-session")?.value;
+  if (!token) return 401;
+  const result = await backendGet("/api/account/staff/product-action", { ...settings, id, operation, revision }, token);
+  if (result?.ok) revalidatePath("/admin");
+  return result?.status ?? 503;
+}
+
 export async function staffAction(form: FormData) {
   const jar = await cookies();
   const action = form.get("action");
@@ -70,17 +79,14 @@ export async function staffAction(form: FormData) {
     action !== "order" &&
     action !== "refund" &&
     action !== "product" &&
-    action !== "rate" &&
-    action !== "archive"
+    action !== "rate"
   )
     redirect("/admin");
   if (action === "order" && form.has("override"))
     form.set("status", String(form.get("override")));
   const path = "staff/" + action;
   const tab =
-    action === "archive"
-      ? "products"
-      : action === "refund"
+    action === "refund"
         ? "payments"
         : action === "order" && form.get("tab") === "payments"
           ? "payments"
@@ -92,27 +98,20 @@ export async function staffAction(form: FormData) {
         (action === "refund"
           ? "&order=" + encodeURIComponent(String(form.get("id")))
           : "");
-  if (action === "product" && !form.get("slug")) {
-    const slug = String(form.get("name"))
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .slice(0, 100)
-      .replace(/^-|-$/g, "");
-    form.set("slug", slug || crypto.randomUUID());
-  }
   const files = form.getAll("image");
-  const images = form.getAll("existing").map(String);
-  if (
-    images.length + files.filter((f) => f instanceof File && f.size).length >
-    6
-  )
-    redirect("/admin?tab=products&error=1");
-  form.delete("existing");
-  for (const image of files) {
-    form.delete("image");
-    if (action === "product" && image instanceof File && image.size) {
+  const images: string[] = [];
+  if (files.length > 6) redirect("/admin?tab=products&error=1");
+  form.delete("image");
+  if (action === "product") {
+    for (const image of files) {
+      if (typeof image === "string") {
+        if (!/^https:\/\/res\.cloudinary\.com\/[\w-]+\/image\/upload\//.test(image))
+          redirect("/admin?error=1&tab=products");
+        images.push(image);
+        continue;
+      }
       if (
-        image.size > 2000000 ||
+        !image.size || image.size > 2000000 ||
         !["image/jpeg", "image/png", "image/webp"].includes(image.type)
       ) {
         redirect("/admin?error=1&tab=products");
@@ -128,8 +127,6 @@ export async function staffAction(form: FormData) {
       const { url } = await upload.json();
       images.push(url);
     }
-  }
-  if (action === "product") {
     form.set("imageUrl", images[0] ?? "");
   }
   const response = await backendGet(
@@ -143,6 +140,8 @@ export async function staffAction(form: FormData) {
   );
   if (!response?.ok)
     redirect(destination + "&error=" + (response?.status ?? 503));
-  redirect(destination + "&saved=1");
+  if (action === "product") revalidatePath("/admin");
+  const saved = action !== "product" ? "1" : response.status === 202
+    ? "cleanup" : form.get("id") ? "updated" : "created";
+  redirect(destination + "&saved=" + saved);
 }
-

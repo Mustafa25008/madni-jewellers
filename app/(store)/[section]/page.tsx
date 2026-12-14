@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+import { SubmitButton } from "../../../components/submission";
 import {PasswordInput} from "../../../components/password-input";
 import {emailPattern,namePattern} from "../../../lib/validation";
 import { cookies } from "next/headers";
@@ -47,7 +49,7 @@ export default async function AccountPage({ params, searchParams }: {
     const orders: Order[] | null = response?.ok ? await response.json() : null;
     const placed = orders?.find(order => order._id === query.placed);
     return <section className="container section">
-      <div className="row"><h1>{title}</h1><form action={logout}><button>Sign out</button></form></div>
+      <div className="row"><h1>{title}</h1><form action={logout}><SubmitButton waiting="Signing out…">Sign out</SubmitButton></form></div>
       {placed && <OrderConfirmation slugs={placed.items.map(item => item.slug)} />}
       {!orders && <p>Orders are temporarily unavailable.</p>}
       {orders?.length === 0 && <p>You have no orders yet.</p>}
@@ -67,7 +69,7 @@ export default async function AccountPage({ params, searchParams }: {
           <input type="hidden" name="order" value={order._id}/>
           <label>Payment proof · JPEG, PNG or WebP up to 2 MB<input required type="file" name="image" accept="image/jpeg,image/png,image/webp"/></label>
           <p>Keep the amount, date and transaction reference visible. Hide unrelated account information.</p>
-          <button className="button">Upload payment proof</button>
+          <SubmitButton className="button" waiting="Uploading…">Upload payment proof</SubmitButton>
         </form>}
         {order.items.map(item => <p key={item.slug}>{item.name} × {item.quantity ?? 1} · Rs. {(item.price * (item.quantity ?? 1)).toLocaleString("en-US")}</p>)}
       </details>)}
@@ -86,12 +88,13 @@ export default async function AccountPage({ params, searchParams }: {
       <label>Email address<input required name="email" pattern={emailPattern} type="email" autoComplete="email" maxLength={254} /></label>
       <label>Password<PasswordInput required name="password" minLength={8} maxLength={128} autoComplete={signup ? "new-password" : "current-password"} /></label>
       <span>Use at least 8 characters.</span>
-      <button className="button">{signup ? "Sign up" : "Login"}</button>
+      <SubmitButton className="button" waiting={signup ? "Creating account…" : "Signing in…"}>{signup ? "Sign up" : "Login"}</SubmitButton>
       <Link href={`/${signup ? "login" : "signup"}?next=${next}`}>{signup ? "Already registered? Login" : "Create an account"}</Link>
     </>}
     {section === "custom" && (query.sent ? <p>Your design request was submitted.</p> : <>
       <label>Describe the piece you have in mind<textarea name="message" required rows={6} maxLength={2000} /></label>
-      <button className="button">Send request</button>
+      <input type="hidden" name="requestId" value={randomUUID()} />
+      <SubmitButton className="button" waiting="Sending…">Send request</SubmitButton>
     </>)}
     {section === "checkout" && <>
       {query.error==="412"&&<p role="alert">Payment details changed. Review the current account before placing your order.</p>}

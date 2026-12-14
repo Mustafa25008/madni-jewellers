@@ -7,7 +7,7 @@ import { ProductImage } from "../../components/product-image";
 const benefits = [
   ["Shield1", "Certified Purity", "Every piece is hallmarked and comes with an authenticity certificate."],
   ["Card", "Transparent Pricing", "Price shown as gold value + making charges, based on today’s rate."],
-  ["Lock1", "Cash on Delivery", "Pay when your order arrives."],
+  ["Lock1", "Flexible payments", "Choose from available payment methods at checkout."],
   ["Truck1", "Insured Delivery", "Fully insured doorstep delivery across Pakistan."],
 ];
 
@@ -20,7 +20,7 @@ export default async function Home() {
       <div>
         <small>Handcrafted gold &amp; diamond jewellery</small>
         <h1>Timeless jewellery for life’s most precious moments</h1>
-        <p>Discover gold, diamond and bridal collections with transparent pricing and cash on delivery.</p>
+        <p>Discover gold, diamond and bridal collections with transparent pricing.</p>
         <div className="actions">
           <Link className="button" href="/catalog">Shop Collection <Icon name="Right" /></Link>
           <Link className="button outline" href="/catalog?category=Bridal">Explore Bridal</Link>

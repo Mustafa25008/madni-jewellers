@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { type Product, isProduct } from "../lib/catalog";
 import { ProductImage } from "./product-image";
@@ -31,6 +31,7 @@ export function readList(key: string): Product[] {
 
 export function Purchase({ product }: { product: Product }) {
   const router = useRouter();
+  const [opening, navigate] = useTransition();
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
   function add(checkout: boolean) {
@@ -41,13 +42,13 @@ export function Purchase({ product }: { product: Product }) {
     );
     window.dispatchEvent(new Event("list-change"));
     setAdded(true);
-    if (checkout) router.push("/checkout");
+    if (checkout) navigate(() => router.push("/checkout"));
   }
-  if (product.stock === 0) return <p>Out of stock</p>;
   return (
     <>
       <div className="actions">
         <select
+          disabled={opening}
           aria-label="Quantity"
           value={quantity}
           onChange={(event) => {
@@ -56,20 +57,21 @@ export function Purchase({ product }: { product: Product }) {
           }}
         >
           {Array.from(
-            { length: Math.min(10, product.stock ?? 10) },
+            { length: 10 },
             (_, index) => (
               <option key={index}>{index + 1}</option>
             ),
           )}
         </select>
-        <button className="button" onClick={() => add(false)}>
+        <button disabled={opening || added} className="button" onClick={() => add(false)}>
           {added ? "Added to bag" : "Add to bag"}
         </button>
-        <button className="button outline" onClick={() => add(true)}>
-          Buy now
+        <button disabled={opening} className="button outline" onClick={() => add(true)}>
+          {opening ? "Opening checkout…" : "Buy now"}
         </button>
         <ListButton product={product} />
       </div>
+      {product.allowCod && <p>Cash on delivery available for this piece.</p>}
       <p>You’ll be asked to log in or sign up when you check out.</p>
     </>
   );
@@ -134,7 +136,6 @@ export function ProductGrid({
               <small>
                 {item.category}
                 {item.arrival ? " · New arrival" : ""}
-                {item.stock === 0 ? " · Out of stock" : ""}
               </small>
               <h3>{item.name}</h3>
               <div>{item.material}</div>

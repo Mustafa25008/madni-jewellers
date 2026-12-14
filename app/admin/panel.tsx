@@ -14,7 +14,9 @@ import {
   Plus,
   MessageSquare,
 } from "lucide-react";
-import { useState } from "react";
+import { useExclusiveTransition, SubmitButton } from "../../components/submission";
+import { staffAction } from "./actions";
+import { useState, type FormEvent } from "react";
 import { logout } from "../actions";
 import { Data, numberOf, date } from "./shared";
 import { Dashboard } from "./overview";
@@ -44,7 +46,7 @@ const sections = [
     "products",
     "Products",
     Gem,
-    "Manage your jewellery catalogue, pricing and stock.",
+    "Manage your jewellery catalogue and pricing.",
   ],
   [
     "orders",
@@ -81,14 +83,32 @@ const sections = [
 export function Panel({
   data,
   params,
+  requestId,
   page,
 }: {
   data: Data;
+  requestId: string;
   params: Record<string, string>;
   page: number;
 }) {
   const [tab, label, , description] =
     sections.find(([key]) => key === params.tab) ?? sections[0];
+  const listTransition = useExclusiveTransition();
+  const [listBusy] = listTransition;
+  const [saving, startSave] = useExclusiveTransition();
+  const [operation, setOperation] = useState("");
+  const [preparing, setPreparing] = useState(false);
+  function submit(e: FormEvent<HTMLDivElement>) {
+    const form = e.target;
+    if (!(form instanceof HTMLFormElement) || !form.hasAttribute("data-panel-save")) return;
+    e.preventDefault();
+    if (saving || preparing) return;
+    const button = (e.nativeEvent as SubmitEvent).submitter;
+    const body = new FormData(form, button);
+    setOperation(String(body.get("override") || body.get("action")));
+    startSave(async () => { await staffAction(body); });
+  }
+  const pending = saving ? operation : "";
   const [adding, setAdding] = useState(false);
   const [alerts, setAlerts] = useState(false);
   const [days, setDays] = useState(7);
@@ -101,7 +121,7 @@ export function Panel({
   const link = "/admin?tab=" + tab + "&page=" + page;
   const count = data.counts[tab === "payments" ? "orders" : tab];
   return (
-    <div className="management">
+    <div className="management" onSubmitCapture={submit}>
       <aside className="admin-rail">
         <Link href="/" title="View store">
           <Brand />
@@ -128,9 +148,9 @@ export function Panel({
               {data.staff?.role === "admin" ? "Owner / Admin" : "Staff"}
             </span>
           </div>
-          <button aria-label="Sign out" title="Sign out">
+          <SubmitButton disabled={saving || listBusy} waiting="…" aria-label="Sign out" title="Sign out">
             <LogOut />
-          </button>
+          </SubmitButton>
         </form>
       </aside>
       <main id="main-content" className="workspace">
@@ -183,32 +203,18 @@ export function Panel({
             )}
             {editing ? (
               <>
-                <Link className="btn" href={link}>
-                  Cancel
-                </Link>
-                <button
-                  className="sand"
-                  form="editor"
-                  name="published"
-                  value="off"
-                >
-                  Save as Draft
-                </button>
-                <button
-                  className="primary"
-                  form="editor"
-                  name="published"
-                  value="on"
-                >
-                  {item ? "Save & Publish" : "Publish Product"}
+                {saving ? <button disabled>Cancel</button> : <Link className="btn" href={link}>Cancel</Link>}
+                <button className="primary" form="editor" disabled={saving || preparing} aria-busy={saving || preparing}>
+                  {preparing ? "Preparing photos…" : saving ? item ? "Updating…" : "Saving…" : item ? "Save changes" : "Save product"}
                 </button>
               </>
             ) : tab === "staff" && data.team?.admin ? (
-              <button className="primary" onClick={() => setAdding(true)}>
+              <button disabled={listBusy} className="primary" onClick={() => setAdding(true)}>
                 <Plus /> Add Staff
               </button>
             ) : tab === "products" ? (
-              <Link className="btn primary" href={link + "&add=1"}>
+              <Link className="btn primary" aria-disabled={listBusy} tabIndex={listBusy ? -1 : undefined}
+                onClick={e => { if (listBusy) e.preventDefault(); }} href={link + "&add=1"}>
                 <Plus /> Add Product
               </Link>
             ) : order ? (
@@ -217,6 +223,7 @@ export function Panel({
                 {order.status !== "Cancelled" && (
                   <button
                     className="danger"
+                    disabled={saving}
                     form="order"
                     name="override"
                     value="Cancelled"
@@ -224,17 +231,18 @@ export function Panel({
                       if (!confirm("Cancel this order?")) e.preventDefault();
                     }}
                   >
-                    Cancel Order
+                    {pending === "Cancelled" ? "Cancelling…" : "Cancel Order"}
                   </button>
                 )}
                 {order.status === "Pending" && (
                   <button
+                    disabled={saving}
                     form="order"
                     name="override"
                     value="Processing"
                     className="primary"
                   >
-                    Mark as Processing
+                    {pending === "Processing" ? "Updating…" : "Mark as Processing"}
                   </button>
                 )}
               </>
@@ -271,22 +279,24 @@ export function Panel({
             {params.error === "409" && tab === "payments"
               ? "Refund not saved. Check the remaining amount and transaction reference."
               : params.error === "409"
-                ? "That product URL is taken."
+                ? "Product changed or code unavailable. Reload before trying again."
                 : "Unable to save. Check your fields and try again."}
           </p>
         )}
-        {params.saved && <p role="status">Changes saved.</p>}
+        {params.saved === "cleanup" ? (
+          <p role="alert">Product saved. Some photos could not be deleted from Cloudinary. Save this product again to retry.</p>
+        ) : tab !== "products" && params.saved && <p role="status">Changes saved.</p>}
         {editing ? (
-          <Editor item={item} page={page} rate={data.rate?.value} />
+          <Editor saving={saving} requestId={requestId} onPreparing={setPreparing} item={item} page={page} rate={data.rate?.value} />
         ) : order ? (
-          <OrderDetail
+          <OrderDetail pending={pending}
             order={order}
             tab={tab}
             page={page}
             products={data.products}
           />
         ) : tab === "staff" ? (
-          <Team
+          <Team transition={listTransition}
             data={data.team}
             adding={adding}
             onClose={() => setAdding(false)}
@@ -294,9 +304,9 @@ export function Panel({
         ) : tab === "receiving" ? (
           <Receiving accounts={data.receiving} />
         ) : tab === "dashboard" ? (
-          <Dashboard data={data} days={days} />
+          <Dashboard saving={saving} data={data} days={days} />
         ) : (
-          <Lists data={data} tab={tab} page={page} />
+          <Lists transition={listTransition} saved={params.saved} data={data} tab={tab} page={page} />
         )}
         {!editing && !order && count > data.limit && (
           <div className="tools">

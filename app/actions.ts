@@ -4,6 +4,13 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { backendGet } from "../lib/backend";
 
+export async function currentBag(slugs: string[]) {
+  if (!Array.isArray(slugs) || !slugs.length || slugs.length > 30 ||
+      slugs.some(s => typeof s !== "string" || s.length > 100)) return null;
+  const result = await backendGet("/api/products/bag", { slugs });
+  return result?.ok ? await result.json() : null;
+}
+
 export async function submitProof(form:FormData){
   const id=String(form.get("order"));
   if(!/^[a-f0-9]{64}$/.test(id))redirect("/orders");

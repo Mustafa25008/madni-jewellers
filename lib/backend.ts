@@ -22,7 +22,7 @@ export async function backendGet(path: `/api/${string}`, body?: object, session?
       },
       cache: "no-store",
       redirect: "error",
-      signal: AbortSignal.timeout(path === "/api/account/staff/image" || path.startsWith("/api/account/proofs/") ? 25000 : 6500),
+      signal: AbortSignal.timeout(path === "/api/account/staff/product-action" || path === "/api/account/staff/product" || path === "/api/account/staff/image" || path.startsWith("/api/account/proofs/") ? 25000 : 6500),
     });
   } catch {
     return null;

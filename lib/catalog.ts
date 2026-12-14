@@ -10,7 +10,7 @@ export type Product = {
   imageUrl?: string;
   demo?: boolean;
   arrival?: boolean;
-  stock?: number;
+  allowCod?: boolean;
   photoSource?: string;
 };
 

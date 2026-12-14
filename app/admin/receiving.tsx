@@ -1,5 +1,6 @@
 "use client";
-import { useState, useTransition } from "react";
+import { useExclusiveTransition } from "../../components/submission";
+import { useState } from "react";
 import { Landmark, Smartphone, ShieldCheck } from "lucide-react";
 import type { ReceivingAccount } from "../../components/receiving";
 import { mobilePattern, validBankNumber } from "../../lib/validation";
@@ -13,7 +14,7 @@ function AccountCard({
   account?: ReceivingAccount;
 }) {
   const bank = method === "Bank Transfer";
-  const [busy, start] = useTransition();
+  const [busy, start] = useExclusiveTransition();
   const [message, report] = useState("");
   return (
     <form

@@ -1,5 +1,6 @@
 "use client";
-import { useState, useTransition } from "react";
+import { useExclusiveTransition } from "../../components/submission";
+import { useState } from "react";
 import { KeyRound, User } from "lucide-react";
 import { Brand } from "./panel";
 import { PasswordInput } from "../../components/password-input";
@@ -7,7 +8,7 @@ import { staffLoginHint, staffLoginPattern } from "../../lib/validation";
 import { panelLogin } from "./actions";
 
 export function PanelLogin({ unavailable }: { unavailable: boolean }) {
-  const [pending, start] = useTransition();
+  const [pending, start] = useExclusiveTransition();
   const [qr, setQr] = useState("");
   const [error, setError] = useState(
     unavailable ? "Admin service unavailable. Try again shortly." : "",

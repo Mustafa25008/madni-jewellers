@@ -13,7 +13,7 @@ import {
 } from "./shared";
 import { staffAction } from "./actions";
 
-export function Dashboard({ data: d, days }: { data: Data; days: number }) {
+export function Dashboard({ data: d, days, saving }: { data: Data; days: number; saving: boolean }) {
   const [edit, setEdit] = useState(false);
   const now = Date.now();
   const bars = Array.from({ length: days }, (_, i) => {
@@ -114,11 +114,11 @@ export function Dashboard({ data: d, days }: { data: Data; days: number }) {
               </strong>
             </div>
           ))}
-          <button className="goldBtn" onClick={() => setEdit(!edit)}>
+          <button disabled={saving} className="goldBtn" onClick={() => setEdit(!edit)}>
             <Pencil /> Update Gold Rate
           </button>
           {edit && (
-            <form className="goldRateForm" action={staffAction}>
+            <form data-panel-save inert={saving} className="goldRateForm" action={staffAction}>
               <input type="hidden" name="action" value="rate" />
               <label>
                 24K gold per tola (PKR)
@@ -131,7 +131,7 @@ export function Dashboard({ data: d, days }: { data: Data; days: number }) {
                   required
                 />
               </label>
-              <button className="primary">Save rate</button>
+              <button disabled={saving} className="primary">{saving ? "Saving…" : "Save rate"}</button>
             </form>
           )}
           <p>Saving recalculates prices for all products with automatic pricing.</p>

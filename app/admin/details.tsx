@@ -1,5 +1,6 @@
-import { useState, useEffect } from "react";
-import { Upload, CheckCircle2 } from "lucide-react";
+import { useState } from "react";
+import { ChevronDown, CheckCircle2 } from "lucide-react";
+import { ProductPhotos } from "./product-photos";
 import { ProductImage } from "../../components/product-image";
 import { staffAction } from "./actions";
 import {
@@ -14,90 +15,90 @@ import {
   weightOf,
 } from "./shared";
 
+const categories = ["Rings", "Necklaces", "Earrings", "Bangles", "Sets", "Bridal", "Chains"];
+
 export function Editor({
+  saving, requestId, onPreparing,
   item: p,
   page,
   rate,
 }: {
+  saving: boolean;
+  requestId: string;
+  onPreparing: (value: boolean) => void;
   item?: Item;
   page: number;
   rate?: number;
 }) {
+  const [category, setCategory] = useState(
+    p?.category && !categories.includes(p.category) ? "custom" : p?.category ?? "",
+  );
   const [purity, setPurity] = useState(p ? purityOf(p) : "22K");
   const [weight, setWeight] = useState(
     p ? parseFloat(weightOf(p)) || "" : ("" as number | string),
   );
-  const [charges, setCharges] = useState(p?.charges ?? 0);
-  const [auto, setAuto] = useState(!!(rate && p?.autoPrice));
-  const [images, setImages] = useState(
-    p?.images?.length ? p.images : p?.imageUrl ? [p.imageUrl] : [],
-  );
-  const [preview, setPreview] = useState<string[]>([]);
-  useEffect(
-    () => () => preview.forEach((url) => URL.revokeObjectURL(url)),
-    [preview],
-  );
+  const [charges, setCharges] = useState(String(p?.charges || ""));
+  const [stone, setStone] = useState(p?.stone ?? "");
+  const [stonePrice, setStonePrice] = useState(String(p?.stonePrice || ""));
+  const hasStone = Boolean(stone.trim());
+  const extras = Number(charges) + (hasStone ? Number(stonePrice) : 0);
+  const [auto, setAuto] = useState(!!rate && (!p || !!p.autoPrice));
   const value =
     Math.round(
       ((((rate || 0) * parseInt(purity)) / 24) * Number(weight)) / 11.664,
     ) || 0;
   return (
-    <form action={staffAction} id="editor" className="mjGrid">
+    <form data-panel-save inert={saving} aria-busy={saving} action={staffAction} id="editor" className="mjGrid">
+      {!p && <input type="hidden" name="requestId" value={requestId} />}
       <input type="hidden" name="action" value="product" />
       <input type="hidden" name="id" value={p?._id ?? ""} />
       <input type="hidden" name="page" value={page} />
       <div>
         <section className="box">
           <h2>Basic information</h2>
-          <label>
-            Product name
-            <input
-              name="name"
-              minLength={2}
-              pattern=".*\S.*"
-              defaultValue={p?.name}
-              placeholder="e.g. Noor Bridal Necklace Set"
-              required
-              maxLength={120}
-            />
-          </label>
-          <div className="pair">
+          <div className="pair productBasics">
             <label>
-              Category
+              <span>Product name <span className="requiredMark" aria-hidden="true">*</span></span>
               <input
-                list="categories"
+                name="name"
+                minLength={2}
+                pattern="\s*\S.*\S\s*"
+                defaultValue={p?.name}
+                placeholder="e.g. Noor Bridal Necklace Set"
+                required
+                maxLength={120}
+              />
+            </label>
+            <label>
+              <span>Category <span className="requiredMark" aria-hidden="true">*</span></span>
+              <span className="editorSelect">
+                <select
+                  name={category === "custom" ? undefined : "category"}
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                  required
+                >
+                  <option value="" disabled>Select category</option>
+                  {categories.map((c) => <option key={c}>{c}</option>)}
+                  <option value="custom">Other (custom)</option>
+                </select>
+                <ChevronDown aria-hidden="true" size={16} />
+              </span>
+            </label>
+          </div>
+          {category === "custom" && (
+            <label>
+              <span>Custom category <span className="requiredMark" aria-hidden="true">*</span></span>
+              <input
                 name="category"
                 minLength={2}
-                pattern=".*\S.*"
-                defaultValue={p?.category}
-                placeholder="Necklaces"
+                pattern="\s*\S.*\S\s*"
+                defaultValue={p?.category && !categories.includes(p.category) ? p.category : ""}
                 required
                 maxLength={60}
               />
             </label>
-            <datalist id="categories">
-              {[
-                "Rings",
-                "Necklaces",
-                "Earrings",
-                "Bangles",
-                "Sets",
-                "Bridal",
-                "Chains",
-              ].map((c) => (
-                <option key={c}>{c}</option>
-              ))}
-            </datalist>
-            <label>
-              SKU
-              <input
-                name="sku"
-                defaultValue={p?.sku}
-                placeholder="MJ-NK-0142"
-                maxLength={60}
-              />
-            </label>
-          </div>
+          )}
           <label>
             Description
             <textarea
@@ -108,39 +109,31 @@ export function Editor({
               maxLength={4000}
             />
           </label>
-          <details>
-            <summary>Product URL</summary>
-            <input
-              aria-label="URL slug"
-              name="slug"
-              pattern="[a-z0-9]+(-[a-z0-9]+)*"
-              readOnly={!!p}
-              defaultValue={p?.slug}
-              placeholder="Generated from name"
-              maxLength={100}
-            />
-          </details>
         </section>
         <section className="box">
           <h2>Jewellery details</h2>
           <div className="pair">
             <label>
-              Gold purity (karat)
-              <select
-                name="purity"
-                value={purity}
-                onChange={(e) => {
-                  setPurity(e.target.value);
-                  if (e.target.value === "—") setAuto(false);
-                }}
-              >
-                {["—", "24K", "22K", "21K", "18K"].map((k) => (
-                  <option key={k}>{k}</option>
-                ))}
-              </select>
+              <span>Gold purity (karat) {auto && <span className="requiredMark" aria-hidden="true">*</span>}</span>
+              <span className="editorSelect">
+                <select
+                  name="purity"
+                  required={auto}
+                  value={purity}
+                  onChange={(e) => {
+                    setPurity(e.target.value);
+                    if (e.target.value === "—") setAuto(false);
+                  }}
+                >
+                  {["—", "24K", "22K", "21K", "18K"].map((k) => (
+                    <option key={k}>{k}</option>
+                  ))}
+                </select>
+                <ChevronDown aria-hidden="true" size={16} />
+              </span>
             </label>
             <label>
-              Weight (grams)
+              <span>Weight (grams) {auto && <span className="requiredMark" aria-hidden="true">*</span>}</span>
               <input
                 name="weight"
                 max="100000"
@@ -153,51 +146,49 @@ export function Editor({
               />
             </label>
             <label>
-              Stone / gem
-              <input
-                name="stone"
-                defaultValue={p?.stone}
-                placeholder="Diamond, Ruby, None"
-                maxLength={80}
-              />
-            </label>
-          </div>
-          <div className="pair">
-            <label>
-              Material
-              <input
-                name="material"
-                key={purity + weight}
-                defaultValue={
-                  p &&
-                  purity === purityOf(p) &&
-                  String(weight) === String(parseFloat(weightOf(p)) || "")
-                    ? p.material
-                    : [
-                        purity === "—" ? "" : purity + " Gold",
-                        weight ? weight + " g" : "",
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")
-                }
-                maxLength={120}
-              />
-            </label>
-            <label>
               Making charges (PKR)
               <input
                 type="number"
                 name="charges"
                 max="1000000000"
                 min="0"
+                placeholder="0"
                 value={charges}
-                onChange={(e) => setCharges(+e.target.value)}
+                onChange={(e) => setCharges(e.target.value.replace(/^0+(?=\d)/, ""))}
+              />
+            </label>
+          </div>
+          <div className="pair">
+            <label>
+              Stone / gem
+              <input
+                name="stone"
+                value={stone}
+                onChange={(e) => {
+                  setStone(e.target.value);
+                  if (!e.target.value.trim()) setStonePrice("");
+                }}
+                placeholder="Diamond, Ruby"
+                maxLength={80}
+              />
+            </label>
+            <label>
+              Stone price (PKR)
+              <input
+                type="number"
+                name="stonePrice"
+                disabled={!hasStone}
+                max="1000000000"
+                min="0"
+                placeholder="0"
+                value={stonePrice}
+                onChange={(e) => setStonePrice(e.target.value.replace(/^0+(?=\d)/, ""))}
               />
             </label>
           </div>
         </section>
         <section className="box">
-          <h2>Pricing & inventory</h2>
+          <h2>Pricing</h2>
           <label className="toggle">
             Auto-calculate price from gold rate
             <input
@@ -217,13 +208,15 @@ export function Editor({
             </p>
           )}
           {auto ? (
-            <div className="rate">
-              Gold value {money(value)}
-              <strong>Selling price {money(value + charges)}</strong>
+            <div className="priceSummary" aria-live="polite">
+              <div><span>Gold value ({weight || 0} g @ {purity})</span><b>{money(value)}</b></div>
+              <div><span>Making charges</span><b>{money(Number(charges))}</b></div>
+              {hasStone && <div><span>Stone / gem</span><b>{money(Number(stonePrice))}</b></div>}
+              <div><strong>Selling price</strong><strong>{money(value + extras)}</strong></div>
             </div>
           ) : (
             <label>
-              Selling price (PKR)
+              <span>Selling price (PKR) <span className="requiredMark" aria-hidden="true">*</span></span>
               <input
                 type="number"
                 name="price"
@@ -234,83 +227,23 @@ export function Editor({
               />
             </label>
           )}
-          <div className="pair">
-            <label>
-              Stock quantity
-              <input
-                type="number"
-                min="0"
-                name="stock"
-                max="1000000000"
-                placeholder="Untracked"
-                defaultValue={p?.stock ?? ""}
-              />
-            </label>
-            <label>
-              Low-stock alert at
-              <input
-                type="number"
-                min="0"
-                name="threshold"
-                max="1000000000"
-                defaultValue={p?.threshold ?? 3}
-              />
-            </label>
-          </div>
         </section>
       </div>
       <div>
-        <section className="box">
-          <h2>Product images</h2>
-          <p>Add up to 6 images</p>
-          <label className="drop">
-            <Upload />
-            Drag & drop or click to upload<p>JPEG, PNG or WebP · 2 MB each</p>
-            <input
-              type="file"
-              name="image"
-              multiple
-              accept="image/jpeg,image/png,image/webp"
-              onChange={(e) => {
-                const files = Array.from(e.target.files ?? []);
-                if (
-                  files.length + images.length > 6 ||
-                  files.some((f) => f.size > 2000000)
-                ) {
-                  e.target.value = "";
-                  setPreview([]);
-                  alert("Choose up to six images in total, each under 2 MB.");
-                  return;
-                }
-                setPreview(files.map((f) => URL.createObjectURL(f)));
-              }}
-            />
-          </label>
-          <div className="thumbs">
-            {images.map((url, i) => (
-              <button
-                type="button"
-                key={i}
-                title="Remove image"
-                onClick={() => setImages(images.filter((_, n) => i !== n))}
-              >
-                <input type="hidden" name="existing" value={url} />
-                <ProductImage
-                  product={{ name: "Product", slug: "", imageUrl: url }}
-                />
-                ×
-              </button>
-            ))}
-            {preview.map((url) => (
-              <img alt="Upload preview" key={url} src={url} />
-            ))}
-          </div>
-        </section>
+        {p?.updatedAt && <input type="hidden" name="revision" value={p.updatedAt} />}
+        <ProductPhotos onPreparing={onPreparing} item={p} />
         <section className="box">
           <h2>Visibility</h2>
-          <p>
-            {p?.published ? "Active" : "Draft"} · Use the buttons above to save.
-          </p>
+          <label>
+            Status
+            <span className="editorSelect">
+              <select name="published" defaultValue={p && !p.published ? "off" : "on"}>
+                <option value="on">Active</option>
+                <option value="off">Disabled</option>
+              </select>
+              <ChevronDown aria-hidden="true" size={16} />
+            </span>
+          </label>
           <label className="toggle">
             Featured on home page
             <input
@@ -323,23 +256,23 @@ export function Editor({
             Show as new arrival
             <input type="checkbox" name="arrival" defaultChecked={p?.arrival} />
           </label>
-          {p?.demo && (
-            <label>
-              Replace sample listing with my merchandise and photo
-              <input name="replaceDemo" type="checkbox" />
-            </label>
-          )}
+          <label className="toggle">
+            Allow Cash on Delivery
+            <input type="checkbox" name="allowCod" defaultChecked={p?.allowCod} />
+          </label>
         </section>
       </div>
     </form>
   );
 }
 export function OrderDetail({
+  pending,
   order: o,
   tab,
   page,
   products,
 }: {
+  pending: string;
   order: Order;
   tab: string;
   page: number;
@@ -352,7 +285,7 @@ export function OrderDetail({
         <Tag value={o.status} />
         <Tag value={payment(o)} />
       </div>
-      <form action={staffAction} className="mjGrid" id="order">
+      <form data-panel-save inert={!!pending} action={staffAction} className="mjGrid" id="order">
         <input type="hidden" name="action" value="order" />
         <input type="hidden" name="tab" value={tab} />
         <input type="hidden" name="page" value={page} />
@@ -495,7 +428,7 @@ export function OrderDetail({
                 placeholder="Visible to staff only..."
               />
             </label>
-            <button className="sand">Save Changes</button>
+            <button disabled={!!pending} className="sand">{pending === "order" ? "Updating…" : "Save Changes"}</button>
           </section>
           <section className="box">
             <h2>Customer & delivery</h2>
@@ -524,7 +457,7 @@ export function OrderDetail({
             {money(o.total - (o.refunded ?? 0))}
           </p>
           {(o.refunded ?? 0) < o.total && (
-            <form className="refundForm" action={staffAction}>
+            <form data-panel-save inert={!!pending} className="refundForm" action={staffAction}>
               <input type="hidden" name="action" value="refund" />
               <input type="hidden" name="page" value={page} />
               <input type="hidden" name="id" value={o._id} />
@@ -554,7 +487,7 @@ export function OrderDetail({
                 cannot be undone.
                 <input type="checkbox" name="confirmed" required />
               </label>
-              <button className="primary">Record refund</button>
+              <button disabled={!!pending} className="primary">{pending === "refund" ? "Recording…" : "Record refund"}</button>
             </form>
           )}
         </section>

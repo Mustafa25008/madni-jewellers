@@ -1,7 +1,8 @@
 "use client";
-import { useEffect, useRef, useState, useTransition } from "react";
+import type { useExclusiveTransition } from "../../components/submission";
+import { useEffect, useRef, useState } from "react";
 import {
-  CheckCircle2,
+
   RotateCcw,
   Pencil,
   Search,
@@ -12,6 +13,7 @@ import {
   PasswordInput,
 
 } from "../../components/password-input";
+import { Toast } from "./toast";
 import { changeTeam } from "./actions";
 import { staffLoginHint, staffLoginPattern, namePattern } from "../../lib/validation";
 import { Table, date } from "./shared";
@@ -31,12 +33,15 @@ export function Team({
   data,
   adding,
   onClose,
+  transition,
 }: {
+  transition: ReturnType<typeof useExclusiveTransition>;
   data?: TeamData;
   adding: boolean;
   onClose: () => void;
 }) {
-  const [busy, start] = useTransition();
+  const [busy, start] = transition;
+  const [changing, setChanging] = useState("");
   const [query, search] = useState("");
   const [selected, select] = useState<Person>();
   const [remove, deleting] = useState(false);
@@ -50,11 +55,7 @@ export function Team({
   useEffect(() => {
     if (open) dialog.current?.showModal();
   }, [open]);
-  useEffect(() => {
-    if (!toast) return;
-    const timer = setTimeout(() => notify(""), 4000);
-    return () => clearTimeout(timer);
-  }, [toast]);
+
   if (!data) return <p role="alert">Staff list unavailable. Please reload.</p>;
   const rows = data.members.filter((p) =>
     (p.name + " " + p.email).toLowerCase().includes(query.trim().toLowerCase()),
@@ -69,6 +70,8 @@ export function Team({
     onClose();
   }
   function changeStatus(person: Person, disabled: boolean) {
+    if (busy) return;
+    setChanging(person._id);
     const body = new FormData();
     body.set("id", person._id);
     body.set("operation", disabled ? "disable" : "enable");
@@ -88,6 +91,8 @@ export function Team({
     });
   }
   function submit(form: HTMLFormElement) {
+    if (busy) return;
+    setChanging("");
     const body = new FormData(form);
     const pass = String(body.get("password") ?? "");
     if (pass && !pass.trim())
@@ -176,9 +181,10 @@ export function Team({
                     aria-label={"Status for " + p.name}
                     disabled={busy}
                     data-disabled={!!p.disabled}
-                    value={p.disabled ? "disabled" : "active"}
+                    value={busy && changing === p._id ? "busy" : p.disabled ? "disabled" : "active"}
                     onChange={(e) => changeStatus(p, e.target.value === "disabled")}
                   >
+                    {busy && changing === p._id && <option value="busy">Updating…</option>}
                     <option value="active">Active</option>
                     <option value="disabled">Disabled</option>
                   </select>
@@ -193,6 +199,7 @@ export function Team({
                   <div className="tools">
                     <button
                       className="square"
+                      disabled={busy}
                       title="Edit staff"
                       aria-label={"Edit " + p.name}
                       onClick={() => select(p)}
@@ -201,6 +208,7 @@ export function Team({
                     </button>
                     <button
                       className="square danger"
+                      disabled={busy}
                       title="Delete staff"
                       aria-label={"Delete " + p.name}
                       onClick={() => {
@@ -226,15 +234,7 @@ export function Team({
         {rows.length} of {data.members.length} staff members
 
       </p>
-      {toast && (
-        <div role="status" className="staffToast">
-          <CheckCircle2 />
-          {toast}
-          <button aria-label="Dismiss" onClick={() => notify("")}>
-            <X />
-          </button>
-        </div>
-      )}
+      <Toast message={toast} notify={notify} />
       {data.admin && open && (
         <dialog
           className="staffDialog"
@@ -353,7 +353,7 @@ export function Team({
               </button>
               <button disabled={busy} className={remove ? "danger" : "primary"}>
                 {busy
-                  ? "Saving…"
+                  ? remove ? "Deleting…" : selected ? "Updating…" : "Creating…"
                   : remove
                     ? "Delete account"
                     : selected
