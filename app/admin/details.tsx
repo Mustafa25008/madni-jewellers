@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { ChevronDown, Check, X } from "lucide-react";
 import { ProductPhotos } from "./product-photos";
-import { ProductImage } from "../../components/product-image";
+import { OrderedPiece } from "./ordered-piece";
+import { OrderRequests } from "../../components/order-requests";
 import { staffAction } from "./actions";
 import {
   Order,
@@ -265,8 +266,10 @@ export function Editor({
   );
 }
 function OrderHistory({ order }: { order: Order }) {
-  const upcoming = states.slice(states.indexOf(order.status) + 1, -1);
-  const timeline = [{ event: "Order placed", at: order.createdAt }, ...(order.history ?? [])];
+  const upcoming = order.request && ["Pending","Approved","Returned"].includes(order.request.state) ? [] : states.slice(states.indexOf(order.status) + 1, -1);
+  const timeline: NonNullable<Order["history"]> = [...(order.history ?? [])];
+  if (!timeline.some(entry => entry.event === "Order placed"))
+    timeline.unshift({ event: "Order placed", at: order.createdAt });
   const format = new Intl.DateTimeFormat("en-GB", {
     day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit",
     hour12: true, timeZone: "Asia/Karachi",
@@ -275,10 +278,13 @@ function OrderHistory({ order }: { order: Order }) {
     <section className="box internal">
       <h2>Order history</h2>
       <ol className="orderTimeline">
-        {timeline.map(({ event, at }, index) => (
+        {timeline.map(({ event, at, actorName, role, reason }, index) => (
           <li key={index}>
             <span><Check aria-hidden="true" /></span>
-            <div>{event}<time dateTime={at}>{format.format(new Date(at)).replace(/(am|pm)$/, m => m.toUpperCase())}</time></div>
+            <div><strong>{event}</strong>
+              {actorName && <small>{actorName} · {role}</small>}
+              {reason && <p>{reason}</p>}
+              <time dateTime={at}>{format.format(new Date(at)).replace(/(am|pm)$/, m => m.toUpperCase())}</time></div>
           </li>
         ))}
         {payment(order) === "Pending verification" && (
@@ -317,7 +323,9 @@ export function OrderDetail({
         <span className={"tag " + o.status}>Order: {o.status}</span>
         <span className={"tag " + payment(o)}>Payment: {payment(o)}</span>
       </div>
+      <OrderRequests key={o._id + o.status + o.request?.state} order={o} staff disabled={!!pending} />
       <form data-panel-save inert={!!pending} action={staffAction} className="mjGrid" id="order">
+        <input type="hidden" name="previous" value={o.status} />
         <input type="hidden" name="action" value="order" />
         <input type="hidden" name="tab" value={tab} />
         <input type="hidden" name="page" value={page} />
@@ -326,20 +334,9 @@ export function OrderDetail({
         <div>
           <section className="box orderItems">
             <h2>Items ({o.items.length})</h2>
-            {o.items.map(item => {
-              const product = products.find(p => p.slug === item.slug);
-              const specs = item.sku ? [item.sku, item.purity, item.weight && item.weight + " g"]
-                : product ? [product.sku, purityOf(product), weightOf(product)] : [];
-              const description = specs.filter(v => v && v !== "—").join(" · ");
-              return (
-                <div className="orderPiece" key={item.slug}>
-                  <ProductImage product={product ?? item} width={160} />
-                  <div><strong>{item.name}</strong>{description && <p>{description}</p>}</div>
-                  <span>Qty {item.quantity ?? 1}</span>
-                  <strong>{money((item.price ?? 0) * (item.quantity ?? 1))}</strong>
-                </div>
-              );
-            })}
+            {o.items.map((item, index) => (
+              <OrderedPiece key={index} item={item} current={products.find(p => p.slug === item.slug)} />
+            ))}
             <dl className="orderAmounts">
               <div><dt>Subtotal</dt><dd>{money(subtotal)}</dd></div>
               <div><dt>Delivery</dt><dd>{delivery ? money(delivery) : "Free"}</dd></div>
@@ -377,7 +374,7 @@ export function OrderDetail({
                 className="primary"
                 onClick={() => setPay("Verified")}
                 disabled={
-                  o.paid || (!!o.method && o.method !== "COD" && !o.proofAt)
+                  o.paid || (o.status === "Cancelled" && (!o.proofAt || o.rejected)) || (!!o.method && o.method !== "COD" && !o.proofAt)
                 }
               >
                 <Check aria-hidden="true" /> Verify Payment
@@ -386,7 +383,7 @@ export function OrderDetail({
                 type="button"
                 className="danger"
                 onClick={() => setPay("Rejected")}
-                disabled={o.paid || !o.proofAt}
+                disabled={o.paid || !o.proofAt || (o.status === "Cancelled" && o.rejected)}
               >
                 <X aria-hidden="true" /> Reject
               </button>
@@ -400,8 +397,10 @@ export function OrderDetail({
             <label>
               Order status
               <span className="editorSelect">
-                <select name="status" defaultValue={o.status}>
-                  {states.map(s => <option key={s}>{s}</option>)}
+                <select key={o.status} name="status" defaultValue={o.status}>
+                  {states.filter(s => s === o.status || (s !== "Cancelled" && states.indexOf(s) > states.indexOf(o.status)
+                    && !["Pending","Approved","Returned"].includes(o.request?.state ?? "")))
+                    .map(s => <option key={s}>{s}</option>)}
                 </select>
                 <ChevronDown size={16} aria-hidden="true" />
               </span>
@@ -409,23 +408,28 @@ export function OrderDetail({
             <label>
               Courier tracking number
               <input
-                name="tracking"
+                name="tracking" readOnly={o.status === "Cancelled"}
                 defaultValue={o.tracking}
                 maxLength={100}
                 placeholder="Add when shipped"
               />
             </label>
             <label>
+              Reason for change{pay === "Rejected" && !o.rejected ? " *" : " (optional)"}
+              <input name="reason" maxLength={500} minLength={3} required={pay === "Rejected" && !o.rejected}
+                placeholder="Recorded in order history" />
+            </label>
+            <label>
               Internal note
               <textarea
-                name="note"
+                name="note" readOnly={o.status === "Cancelled"}
                 rows={3}
                 maxLength={1000}
                 defaultValue={o.note}
                 placeholder="Visible to staff only..."
               />
             </label>
-            <button disabled={!!pending} className="sand">{pending === "order" ? "Updating…" : "Save Changes"}</button>
+            <button disabled={!!pending || (o.status === "Cancelled" && pay === payment(o))} className="sand">{pending === "order" ? "Updating…" : "Save Changes"}</button>
           </section>
           <section className="box">
             <h2>Customer & delivery</h2>
@@ -459,6 +463,10 @@ export function OrderDetail({
               <input type="hidden" name="page" value={page} />
               <input type="hidden" name="id" value={o._id} />
               <input type="hidden" name="previous" value={o.refunded ?? 0} />
+              <label>
+                Refund reason (optional)
+                <input name="reason" maxLength={500} />
+              </label>
               <label>
                 Refund amount (PKR)
                 <input

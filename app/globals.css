@@ -162,3 +162,43 @@ form label {display:grid;gap:8px}
   .skeleton:not(.adminSkeleton) section { grid-template-columns: 1fr 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { .skeleton i { animation: none; } }
+
+.requestSummary {
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fffaf1;
+  margin-bottom: 18px;
+  overflow-wrap: anywhere;
+}
+.requestSummary p { margin: 5px 0; white-space: pre-wrap; }
+.requestSummary > button { margin: 8px 8px 0 0; }
+.orderRequestDialog {
+  margin: auto;
+  padding: 24px;
+  max-height: 92dvh;
+  width: min(440px,94vw);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 18px 60px #10292130;
+  text-align: left;
+  white-space: normal;
+  color: var(--green);
+  font-size: 14px;
+}
+.orderRequestDialog::backdrop { background: #092820ad; }
+.orderRequestDialog form, .orderRequestDialog label { display: grid; gap: 12px; }
+.orderRequestDialog textarea { width: 100%; padding: 12px; resize: vertical; }
+.orderRequestDialog form > div { display: flex; gap: 10px; flex-wrap: wrap; justify-content: space-between; }
+.orderRequestDialog p { margin: 0; color: #665e53; }
+.orderRequestDialog p[role="alert"] { color: #aa2816; }
+.orderRequestDialog button, .requestSummary button {
+  padding: 10px 14px;
+  background: white;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  color: var(--green);
+  font: inherit;
+}
+.orderRequestDialog button.primary, .requestSummary button.primary { background: var(--green); color: white; }
+.requestSummary button.danger { color: #af2a1f; }

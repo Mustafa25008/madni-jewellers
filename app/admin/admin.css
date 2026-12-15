@@ -1512,3 +1512,25 @@ dialog.productView::-webkit-scrollbar { display: none; }
 .paymentVerification .pair svg { width: 16px; height: 16px; flex: none; }
 .paymentVerification .pair .primary { background: #117b50; color: white; }
 .paymentVerification .pair .danger { border-color: #ce4134; color: #bc2716; }
+
+.admin-area .orderPiece .pieceLink {
+  display: block;
+  padding: 0;
+  color: var(--green);
+  font-size: 12px;
+  min-height: 25px;
+  border: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+dialog.orderedPiece { margin: auto; width: min(500px,94vw); overflow-wrap: anywhere; }
+.orderedPiece .mjHead { margin-bottom: 12px; }
+.orderedPiece dl { margin: 14px 0 0; }
+.orderedPiece dl div { display: grid; grid-template-columns: 36% 1fr; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.orderedPiece dd { margin: 0; text-align: right; white-space: pre-wrap; }
+.orderedPiece dt { color: #736856; }
+.orderedPhotos { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; margin-top: 14px; }
+.orderedPhotos .product-image { width: 100%; height: auto; aspect-ratio: 1; }
+.orderedPhotos .product-image img { object-fit: contain; }
+.orderTimeline li p { font-size: 13px; color: #534c42; overflow-wrap: anywhere; }
+.orderTimeline li div { min-width: 0; }

@@ -1,3 +1,4 @@
+import { OrderRequests, type OrderRequest } from "../../../components/order-requests";
 import { randomUUID } from "node:crypto";
 import { SubmitButton } from "../../../components/submission";
 import {PasswordInput} from "../../../components/password-input";
@@ -11,6 +12,8 @@ import { CheckoutFields, OrderConfirmation } from "../../../components/checkout-
 import {PaymentDestination,type ReceivingAccount} from "../../../components/receiving";
 
 type Order = {
+  orderNumber: string;
+  request?: OrderRequest;
   _id: string;
   total: number;
   status: string;
@@ -54,7 +57,7 @@ export default async function AccountPage({ params, searchParams }: {
       {!orders && <p>Orders are temporarily unavailable.</p>}
       {orders?.length === 0 && <p>You have no orders yet.</p>}
       {orders?.map(order => <details className="panel" key={order._id} open={order._id===query.placed||order._id===query.receipt}>
-        <summary>Order {order._id.slice(-8)} · {order.status} · Rs. {order.total.toLocaleString("en-US")}</summary>
+        <summary>Order {order.orderNumber} · {order.status} · Rs. {order.total.toLocaleString("en-US")}</summary>
         <p>{order.method||"COD"} · {order.paid?"Received":order.status==="Cancelled"?"Cancelled":order.rejected?"Proof rejected — upload a new receipt":order.proofAt?"Awaiting verification":order.method&&order.method!=="COD"?"Awaiting proof":"Pay on delivery"}</p>
         {order.tracking&&<p>Courier tracking number · {order.tracking}</p>}
         {!!order.refunded&&<p>{order.refunded===order.total?"Full":"Partial"} refund · Rs. {order.refunded.toLocaleString("en-US")}</p>}
@@ -71,7 +74,8 @@ export default async function AccountPage({ params, searchParams }: {
           <p>Keep the amount, date and transaction reference visible. Hide unrelated account information.</p>
           <SubmitButton className="button" waiting="Uploading…">Upload payment proof</SubmitButton>
         </form>}
-        {order.items.map(item => <p key={item.slug}>{item.name} × {item.quantity ?? 1} · Rs. {(item.price * (item.quantity ?? 1)).toLocaleString("en-US")}</p>)}
+        <OrderRequests order={order} />
+        {order.items.map((item,index) => <p key={index}>{item.name} × {item.quantity ?? 1} · Rs. {(item.price * (item.quantity ?? 1)).toLocaleString("en-US")}</p>)}
       </details>)}
     </section>;
   }

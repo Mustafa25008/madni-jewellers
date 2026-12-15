@@ -20,6 +20,7 @@ export type Item = Product & {
 };
 type Contact = { name: string; email: string };
 export type Order = {
+  orderNumber: string;
   _id: string;
   customer?: Contact;
   total: number;
@@ -36,8 +37,13 @@ export type Order = {
   address: string;
   tracking?: string;
   note?: string;
-  items: (Product & Pick<Item, "sku" | "purity" | "weight">)[];
-  history?: { at: string; event: string }[];
+  request?: import("../../components/order-requests").OrderRequest;
+  items: (Product & Partial<Pick<Item, "sku" | "purity" | "weight" | "stone" | "stonePrice" | "charges">> & {
+    kind?: "Standard" | "Custom";
+    design?: { size?: string; dimensions?: string; colour?: string; engraving?: string;
+      instructions?: string; included?: string[]; references?: string[] };
+  })[];
+  history?: { at: string; event: string; actorName?: string; role?: string; reason?: string }[];
 };
 export type Data = {
   receiving?: import("../../components/receiving").ReceivingAccount[];
@@ -74,7 +80,7 @@ export const date = (value: string) =>
   });
 export const day = (value: string | number) =>
   new Date(value).toLocaleDateString("en-CA", { timeZone: "Asia/Karachi" });
-export const numberOf = (o: Order) => "MJ-" + o._id.slice(-8).toUpperCase();
+export const numberOf = (o: Order) => o.orderNumber;
 export const payment = (o: Order) =>
   o.refunded
     ? o.refunded === o.total

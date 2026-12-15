@@ -18,21 +18,24 @@ import {
   purityOf,
   weightOf,
 } from "./shared";
+import { RequestDialog } from "../../components/order-requests";
 import { Toast } from "./toast";
 import { changeOrderStatus, changeProduct } from "./actions";
 import dynamic from "next/dynamic";
 const ProductView = dynamic(() => import("./product-view").then(m => m.ProductView), { loading: () => <p role="status">Loading product…</p> });
 
-function OrderStatus({ id, label, value, notify, report }: {
+function OrderStatus({ id, label, value, notify, report, blocked }: {
+  blocked: boolean;
   id: string; label: string; value: string;
   notify: (message: string) => void; report: (message: string) => void;
 }) {
   const [busy, start] = useExclusiveTransition();
+  const [cancel, setCancel] = useState(false);
   const [next, setNext] = useState(value);
   const shown = busy ? next : value;
   function change(status: string) {
     if (busy || status === value) return;
-    if (status === "Cancelled" && !confirm("Cancel order " + label + "?")) return;
+    if (status === "Cancelled") return setCancel(true);
     setNext(status);
     notify("");
     report("");
@@ -43,14 +46,20 @@ function OrderStatus({ id, label, value, notify, report }: {
     });
   }
   return (
+    <>
     <span className={"orderStatus tag " + shown}>
-      <select aria-label={"Order status for " + label} disabled={busy} aria-busy={busy}
+      <select aria-label={"Order status for " + label} disabled={busy || blocked || ["Delivered","Cancelled"].includes(value)} aria-busy={busy}
         value={shown} onChange={event => change(event.target.value)}>
-        {states.map(state => <option key={state}>{state}</option>)}
+        {states.filter(state => state === value || (state === "Cancelled" ? ["Pending","Processing"].includes(value) : states.indexOf(state) > states.indexOf(value))).map(state => <option key={state}>{state}</option>)}
       </select>
       <ChevronDown aria-hidden="true" size={15} />
       {busy && <small role="status">Updating…</small>}
     </span>
+    {cancel && <RequestDialog staff operation="cancel" order={{_id:id,orderNumber:label,status:value}} close={ok => {
+      setCancel(false);
+      if (ok) notify(label + " cancelled.");
+    }} />}
+    </>
   );
 }
 
@@ -504,7 +513,11 @@ export function Lists({
                 {i === 0 ? (
                   <div className="line">
                     {r.icon}
-                    <div>{v}</div>
+                    <div>{v}
+                      {(orders || payments) && d.orders.find(o=>o._id===r.key)?.request && (
+                        <p>{d.orders.find(o=>o._id===r.key)?.request?.kind} · {d.orders.find(o=>o._id===r.key)?.request?.state}</p>
+                      )}
+                    </div>
                   </div>
                 ) : products && headers[i] === "Status" ? (
                   <span className="productStatus">
@@ -518,7 +531,7 @@ export function Lists({
                     {changing.has(r.key) && <small className="statusSaving">Updating…</small>}
                   </span>
                 ) : orders && headers[i] === "Status" ? (
-                  <OrderStatus id={r.key} label={r.cells[0]} value={v} notify={notify} report={setStatusError} />
+                  <OrderStatus blocked={["Pending","Approved","Returned"].includes(d.orders.find(o=>o._id===r.key)?.request?.state ?? "")} id={r.key} label={r.cells[0]} value={v} notify={notify} report={setStatusError} />
                 ) : ["Status", "Payment"].includes(headers[i]) ? (
                   <Tag value={v} />
                 ) : (

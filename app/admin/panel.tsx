@@ -20,6 +20,7 @@ import { useState, type FormEvent } from "react";
 import { logout } from "../actions";
 import { Data, numberOf, date } from "./shared";
 import dynamic from "next/dynamic";
+import { OrderRequests } from "../../components/order-requests";
 import { Skeleton } from "../../components/loading";
 
 const loading = () => <Skeleton />;
@@ -228,20 +229,7 @@ export function Panel({
             ) : order ? (
               <>
                 <button onClick={() => window.print()}>Print Invoice</button>
-                {order.status !== "Cancelled" && (
-                  <button
-                    className="danger"
-                    disabled={saving}
-                    form="order"
-                    name="override"
-                    value="Cancelled"
-                    onClick={(e) => {
-                      if (!confirm("Cancel this order?")) e.preventDefault();
-                    }}
-                  >
-                    {pending === "Cancelled" ? "Cancelling…" : "Cancel Order"}
-                  </button>
-                )}
+                <OrderRequests order={order} staff header disabled={saving} />
                 {order.status === "Pending" && (
                   <button
                     disabled={saving}
@@ -289,7 +277,7 @@ export function Panel({
         </div>
         {params.error && (
           <p role="alert">
-            {params.error === "409" && tab === "payments"
+            {params.error === "409" && tab === "orders" ? "Order changed. Reload before trying again." : params.error === "409" && tab === "payments"
               ? "Refund not saved. Check the remaining amount and transaction reference."
               : params.error === "409"
                 ? "Product changed or code unavailable. Reload before trying again."

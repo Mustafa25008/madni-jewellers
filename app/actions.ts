@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { backendGet } from "../lib/backend";
@@ -60,4 +61,17 @@ export async function logout(form?: FormData) {
   await backendGet("/api/account/logout", {}, jar.get("mj-session")?.value);
   jar.delete("mj-session");
   redirect(form?.get("area") === "admin" ? "/admin" : "/");
+}
+
+export async function orderRequest(input: {
+  id: string; previous: string; operation: string; reason: string; requestId?: string; kind?: string;
+}) {
+  const token = (await cookies()).get("mj-session")?.value;
+  if (!token) return 401;
+  const result = await backendGet("/api/account/orders/request", input, token);
+  if (result?.ok || result?.status === 409) {
+    revalidatePath("/admin");
+    revalidatePath("/orders");
+  }
+  return result?.status ?? 503;
 }
