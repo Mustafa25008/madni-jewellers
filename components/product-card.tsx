@@ -132,7 +132,7 @@ export function ProductGrid({
             key={item.slug}
           >
             <Link href={`/catalog/${item.slug}`}>
-              <ProductImage product={item} />
+              <ProductImage product={item} width={640} />
               <small>
                 {item.category}
                 {item.arrival ? " · New arrival" : ""}

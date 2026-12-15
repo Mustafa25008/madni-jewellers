@@ -39,7 +39,7 @@ function Gallery({ product }: { product: Item }) {
           {photos.map((imageUrl, i) => (
             <button key={imageUrl} type="button" aria-pressed={i === index}
               aria-label={"Show photo " + (i + 1)} onClick={() => setIndex(i)}>
-              <ProductImage product={{ ...product, imageUrl }} />
+              <ProductImage product={{ ...product, imageUrl }} width={160} />
             </button>
           ))}
         </div>

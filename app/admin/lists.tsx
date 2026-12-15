@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { useExclusiveTransition } from "../../components/submission";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, startTransition } from "react";
 import { Eye, Pencil, Search, Trash2, ChevronDown, X } from "lucide-react";
 import { ProductImage } from "../../components/product-image";
 import {
@@ -20,7 +20,8 @@ import {
 } from "./shared";
 import { Toast } from "./toast";
 import { changeProduct } from "./actions";
-import { ProductView } from "./product-view";
+import dynamic from "next/dynamic";
+const ProductView = dynamic(() => import("./product-view").then(m => m.ProductView), { loading: () => <p role="status">Loading product…</p> });
 
 export function Lists({
   data: d,
@@ -51,7 +52,12 @@ export function Lists({
   const [error, setError] = useState("");
   const [busy, start] = transition;
   const locks = useRef(new Set<string>());
-  const [changing, setChanging] = useState<ReadonlySet<string>>(new Set());
+  const [changing, setChanging] = useState(new Map<string, boolean>());
+  // The action can resolve before Next commits the refreshed product list.
+  // Keep the confirmed value only for the snapshot that submitted it.
+  const [confirmed, setConfirmed] = useState(new Map<string, {
+    snapshot: Data["products"][number]; published: boolean;
+  }>());
   const [statusError, setStatusError] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -60,14 +66,17 @@ export function Lists({
 
   async function updateStatus(id: string, active: boolean) {
     const item = d.products.find(p => p._id === id);
-    if (!item || locks.current.has(id) || busy) return;
+    if (!item || locks.current.has(id) || changing.has(id) || busy) return;
     locks.current.add(id);
-    setChanging(new Set(locks.current));
+    setChanging(previous => new Map(previous).set(id, active));
     setStatusError("");
     notify("");
     try {
       const status = await changeProduct(id, active ? "activate" : "disable", item.updatedAt);
-      if (status === 200) notify(item.name + (active ? " activated." : " disabled."));
+      if (status === 200) {
+        setConfirmed(previous => new Map(previous).set(id, { snapshot: item, published: active }));
+        notify(item.name + (active ? " activated." : " disabled."));
+      }
       else setStatusError(item.name + ": " + (status === 409
         ? "Product changed. Reload the list before trying again."
         : "Could not update status. Please try again."));
@@ -75,7 +84,12 @@ export function Lists({
       setStatusError(item.name + ": Could not confirm the change. Reload the list to check.");
     } finally {
       locks.current.delete(id);
-      setChanging(new Set(locks.current));
+      // Release the optimistic value in the same render as the refreshed server rows.
+      startTransition(() => setChanging(previous => {
+        const next = new Map(previous);
+        next.delete(id);
+        return next;
+      }));
     }
   }
 
@@ -134,7 +148,10 @@ export function Lists({
             "View",
           ];
   const rows = products
-    ? d.products.map((p) => ({
+    ? d.products.map(item => {
+        const saved = confirmed.get(item._id);
+        return saved?.snapshot === item ? { ...item, published: saved.published } : item;
+      }).map((p) => ({
         cells: [
           p.name,
           p.sku || "—",
@@ -142,10 +159,10 @@ export function Lists({
           purityOf(p),
           weightOf(p),
           money(p.price),
-          statusOf(p),
+          changing.has(p._id) ? (changing.get(p._id) ? "Active" : "Disabled") : statusOf(p),
         ],
         key: p._id,
-        icon: <ProductImage product={p} />,
+        icon: <ProductImage product={p} width={128} />,
         actions: (
           <>
             <button
@@ -165,6 +182,7 @@ export function Lists({
               aria-disabled={changing.has(p._id)}
               tabIndex={changing.has(p._id) ? -1 : undefined}
               onClick={e => { if (changing.has(p._id)) e.preventDefault(); }}
+              prefetch={false}
               href={link + "&edit=" + p._id}
             >
               <Pencil />
@@ -233,6 +251,7 @@ export function Lists({
             <Link
               className="square"
               aria-label={"View " + numberOf(o)}
+              prefetch={false}
               href={link + "&order=" + o._id}
             >
               <Eye />
@@ -459,13 +478,13 @@ export function Lists({
                 ) : products && headers[i] === "Status" ? (
                   <span className="productStatus">
                     <select className="staffStatus" disabled={changing.has(r.key)} aria-label={"Status for " + r.cells[0]}
-                      value={changing.has(r.key) ? "Updating…" : v} data-disabled={v === "Disabled"}
+                      value={v} aria-busy={changing.has(r.key)} data-disabled={v === "Disabled"}
                       onChange={e => void updateStatus(r.key, e.target.value === "Active")}>
-                      {changing.has(r.key) && <option>Updating…</option>}
                       <option>Active</option>
                       <option>Disabled</option>
                     </select>
                     <ChevronDown size={16} aria-hidden="true" />
+                    {changing.has(r.key) && <small className="statusSaving">Updating…</small>}
                   </span>
                 ) : ["Status", "Payment"].includes(headers[i]) ? (
                   <Tag value={v} />

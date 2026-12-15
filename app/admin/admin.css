@@ -1371,3 +1371,39 @@ dialog.productView::-webkit-scrollbar { display: none; }
 
 .admin-area :is(button, select):disabled, .admin-area a[aria-disabled="true"] { opacity: .6; cursor: not-allowed; }
 .admin-area a[aria-disabled="true"] { pointer-events: none; }
+
+.productStatus .statusSaving { position: absolute; left: 0; top: 100%; width: 100%; text-align: center; color: #665840; font-size: 10px; }
+
+.admin-auth .loginError {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 0;
+  padding: 11px 13px;
+  background: #fff3ee;
+  border: 1px solid #f2cec5;
+  color: #9b3022;
+  font-size: 13px;
+  line-height: 1.5;
+  border-radius: 9px;
+}
+.loginError svg { flex: none; }
+.loginMfa { margin: auto; }
+.loginMfa :is(.mfaShield, img, h2) { justify-self: center; text-align: center; }
+.admin-auth .loginMfa .mfaShield {
+  width: 44px;
+  height: 44px;
+  padding: 9px;
+  background: #f7edda;
+  color: #916825;
+  border-radius: 50%;
+}
+.admin-auth .loginMfa p { margin: 0; font-size: 14px; }
+.admin-auth .loginMfa .loginCode {
+  font-size: 22px;
+  letter-spacing: .32em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  padding: 12px;
+}
+.loginMfa .tools button { flex: 1; min-height: 46px; }

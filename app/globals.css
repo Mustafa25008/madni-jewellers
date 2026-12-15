@@ -146,3 +146,19 @@ form label {display:grid;gap:8px}
 .password-field .password-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%)}
 .password-field .password-eye:hover,.admin-area .password-eye:hover{background:#f4e7cb}
 .password-eye svg,.admin-auth label .password-eye svg{width:18px;height:18px;position:static;color:inherit}
+
+.skeleton { max-width: 1280px; margin: auto; padding: clamp(18px,4vw,50px); }
+.skeleton i { display: block; border-radius: 10px; background: #e9e3d8; animation: skeletonPulse 1.4s ease-in-out infinite alternate; }
+.skeleton div > i:first-child { width: 40%; height: 32px; }
+.skeleton div > i:nth-child(2) { width: 62%; height: 14px; margin: 14px 0 32px; }
+.skeleton section { display: grid; gap: 16px; grid-template-columns: repeat(4,minmax(0,1fr)); }
+.skeleton section i { aspect-ratio: 4/5; }
+.adminSkeleton { max-width: none; min-height: 100dvh; background: #f8f5ee; border-left: clamp(205px,18vw,260px) solid #103b30; }
+.adminSkeleton section { grid-template-columns: 1fr; }
+.adminSkeleton section i { aspect-ratio: auto; height: 56px; }
+@keyframes skeletonPulse { to { opacity: .48; } }
+@media (max-width: 900px) {
+  .adminSkeleton { border-left: 0; border-top: 64px solid #103b30; }
+  .skeleton:not(.adminSkeleton) section { grid-template-columns: 1fr 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .skeleton i { animation: none; } }

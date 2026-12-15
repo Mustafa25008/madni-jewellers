@@ -4,7 +4,7 @@ import QRCode from "qrcode";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { backendGet } from "../../lib/backend";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 
 export async function changeTeam(
   form: FormData,
@@ -31,16 +31,24 @@ export async function panelLogin(form: FormData) {
     code: form.get("code"),
     resetKey:form.get("resetKey"),
   });
-  if (!response?.ok)
-    return {
-      error:
-        response?.status === 429
-          ? "Too many attempts. Try again in a minute."
-          : form.get("resetKey")?"Check your login details and setup key. Ask the admin for a new key if it expired.":"Check your username or email, password and authenticator code.",
-    };
+  if (!response || response.status >= 500)
+    return { error: "Couldn’t reach the server. Please try again." };
+  if (response.status === 429)
+    return { error: "Too many attempts. Try again in a minute." };
+  if (!response.ok)
+    return { error: form.get("code")
+      ? "Invalid or expired code. Enter the latest code from your app."
+      : form.get("resetKey")
+        ? "Invalid or expired setup key. Ask your admin for a new one."
+        : "Incorrect username, email or password. Please try again." };
   const data = await response.json();
-  if (response.status === 202)
-    return { qr: await QRCode.toDataURL(data.uri, { width: 210, margin: 2 }) };
+  if (response.status === 202) {
+    if (data.step === "verify" || data.step === "reset")
+      return { step: data.step as "verify" | "reset" };
+    if (data.uri) return { step: "setup" as const, qr: await QRCode.toDataURL(data.uri, { width: 208, margin: 3 }) };
+    return { error: "Unable to start verification. Try again." };
+  }
+  if (!/^[a-f0-9]{64}$/.test(data.token ?? "")) return { error: "Sign-in failed. Please try again." };
   (await cookies()).set("mj-session", data.token, {
     httpOnly: true,
     sameSite: "lax",
@@ -63,12 +71,19 @@ export async function saveReceiving(form: FormData) {
   return result?.status ?? 503;
 }
 
+export async function notifications(): Promise<{ pending: number; unpaid: number; inquiries: number } | null> {
+  const token = (await cookies()).get("mj-session")?.value;
+  if (!token) return null;
+  const response = await backendGet("/api/account/staff/notifications", undefined, token);
+  return response?.ok ? response.json() : null;
+}
+
 export async function changeProduct(id: string, operation: "activate" | "disable" | "delete" | "settings", revision?: string,
   settings?: { featured: boolean; arrival: boolean; allowCod: boolean }) {
   const token = (await cookies()).get("mj-session")?.value;
   if (!token) return 401;
   const result = await backendGet("/api/account/staff/product-action", { ...settings, id, operation, revision }, token);
-  if (result?.ok) revalidatePath("/admin");
+  if (result?.ok) updateTag("catalog");
   return result?.status ?? 503;
 }
 
@@ -140,7 +155,7 @@ export async function staffAction(form: FormData) {
   );
   if (!response?.ok)
     redirect(destination + "&error=" + (response?.status ?? 503));
-  if (action === "product") revalidatePath("/admin");
+  if (action === "product" || action === "rate") updateTag("catalog");
   const saved = action !== "product" ? "1" : response.status === 202
     ? "cleanup" : form.get("id") ? "updated" : "created";
   redirect(destination + "&saved=" + saved);

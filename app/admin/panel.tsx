@@ -15,15 +15,20 @@ import {
   MessageSquare,
 } from "lucide-react";
 import { useExclusiveTransition, SubmitButton } from "../../components/submission";
-import { staffAction } from "./actions";
+import { notifications, staffAction } from "./actions";
 import { useState, type FormEvent } from "react";
 import { logout } from "../actions";
 import { Data, numberOf, date } from "./shared";
-import { Dashboard } from "./overview";
-import { Lists } from "./lists";
-import { Receiving } from "./receiving";
-import { Team } from "./team";
-import { Editor, OrderDetail } from "./details";
+import dynamic from "next/dynamic";
+import { Skeleton } from "../../components/loading";
+
+const loading = () => <Skeleton />;
+const Dashboard = dynamic(() => import("./overview").then(m => m.Dashboard), { loading });
+const Lists = dynamic(() => import("./lists").then(m => m.Lists), { loading });
+const Receiving = dynamic(() => import("./receiving").then(m => m.Receiving), { loading });
+const Team = dynamic(() => import("./team").then(m => m.Team), { loading });
+const Editor = dynamic(() => import("./details").then(m => m.Editor), { loading });
+const OrderDetail = dynamic(() => import("./details").then(m => m.OrderDetail), { loading });
 
 export function Brand() {
   return (
@@ -110,6 +115,8 @@ export function Panel({
   }
   const pending = saving ? operation : "";
   const [adding, setAdding] = useState(false);
+  const [notices, setNotices] = useState<Awaited<ReturnType<typeof notifications>>>();
+  const [reading, read] = useExclusiveTransition();
   const [alerts, setAlerts] = useState(false);
   const [days, setDays] = useState(7);
   const item = data.products.find((p) => p._id === params.edit);
@@ -130,6 +137,7 @@ export function Panel({
         <nav aria-label="Admin navigation">
           {sections.map(([key, title, Icon]) => (
             <Link
+              prefetch={false}
               key={key}
               aria-current={tab === key ? "page" : undefined}
               href={"/admin?tab=" + key}
@@ -255,21 +263,26 @@ export function Panel({
               aria-label="Notifications"
               className="round"
               aria-expanded={alerts}
-              onClick={() => setAlerts(!alerts)}
+              onClick={() => {
+                setAlerts(!alerts);
+                if (!alerts) read(async () => setNotices(await notifications().catch(() => null)));
+              }}
             >
               <Bell />
             </button>
             {alerts && (
               <div className="box notices">
+                {reading ? "Loading…" : !notices ? "Notifications unavailable." : <>
                 <Link href="/admin?tab=orders">
-                  {data.pending} pending orders
+                  {notices.pending} pending orders
                 </Link>
                 <Link href="/admin?tab=payments">
-                  {data.unpaid} awaiting payment
+                  {notices.unpaid} awaiting payment
                 </Link>
                 <Link href="/admin?tab=inquiries">
-                  {data.counts.inquiries} inquiries
+                  {notices.inquiries} inquiries
                 </Link>
+                </>}
               </div>
             )}
           </div>

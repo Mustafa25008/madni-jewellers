@@ -1,46 +1,43 @@
 import { randomUUID } from "node:crypto";
+import { Suspense } from "react";
 import { cookies } from "next/headers";
+import { notFound } from "next/navigation";
 import { backendGet } from "../../lib/backend";
 import { Panel } from "./panel";
 import { PanelLogin } from "./login";
+import Loading from "./loading";
 
-export default async function Admin({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string>>;
-}) {
+const tabs = ["dashboard","products","orders","payments","customers","inquiries","staff","receiving"];
+type Params = Record<string, string>;
+
+export default async function Admin({ searchParams }: { searchParams: Promise<Params> }) {
   const params = await searchParams;
-  const page = /^[1-9]\d{0,3}$/.test(params.page) ? Number(params.page) : 1;
+  return <Suspense key={JSON.stringify(params)} fallback={<Loading />}>
+    <AdminContent params={params} />
+  </Suspense>;
+}
+
+async function AdminContent({ params }: { params: Params }) {
   const token = (await cookies()).get("mj-session")?.value;
-  const response = token
-    ? await backendGet(`/api/account/staff?page=${page}`, undefined, token)
-    : null;
-  if (!response?.ok)
-    return (
-      <PanelLogin
-        unavailable={!!token && (!response || response.status >= 500)}
-      />
-    );
+  if (!token) return <PanelLogin unavailable={false} />;
+  const page = /^[1-9]\d{0,3}$/.test(params.page) ? Number(params.page) : 1;
+  const tab = tabs.includes(params.tab) ? params.tab : "dashboard";
+  const editor = tab === "products" && (params.add === "1" || params.edit);
+  const detail = (tab === "orders" || tab === "payments") && params.order;
+  const section = editor ? "editor" : detail ? "order" : tab;
+  const id = editor ? params.edit : detail;
+  const query = new URLSearchParams({ page: String(page) });
+  if (id) query.set("id", id);
+  const [response, extra] = await Promise.all([
+    backendGet(`/api/account/staff/pages/${section}?${query}`, undefined, token),
+    tab === "staff" || tab === "receiving"
+      ? backendGet(tab === "staff" ? "/api/account/staff/team" : "/api/account/staff/receiving", undefined, token)
+      : undefined,
+  ]);
+  if (response?.status === 401 || response?.status === 403) return <PanelLogin unavailable={false} />;
+  if (response?.status === 404 || response?.status === 400) notFound();
+  if (!response?.ok || (extra !== undefined && !extra?.ok)) throw Error("Admin data unavailable");
   const data = await response.json();
-  if (params.tab === "staff") {
-    const team = await backendGet("/api/account/staff/team", undefined, token);
-    if (team?.ok) data.team = await team.json();
-  }
-  if (params.tab === "receiving") {
-    const accounts = await backendGet(
-      "/api/account/staff/receiving",
-      undefined,
-      token,
-    );
-    if (accounts?.ok) data.receiving = await accounts.json();
-  }
-  return (
-    <Panel
-      key={JSON.stringify(params)}
-      requestId={randomUUID()}
-      data={data}
-      params={params}
-      page={page}
-    />
-  );
+  if (extra) data[tab === "staff" ? "team" : "receiving"] = await extra.json();
+  return <Panel key={JSON.stringify(params)} requestId={randomUUID()} data={data} params={params} page={page} />;
 }
