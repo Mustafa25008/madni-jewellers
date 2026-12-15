@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { useExclusiveTransition } from "../../components/submission";
+import { useExclusiveTransition } from "../../components/submission";
 import { useState, useRef, useEffect, startTransition } from "react";
 import { Eye, Pencil, Search, Trash2, ChevronDown, X } from "lucide-react";
 import { ProductImage } from "../../components/product-image";
@@ -19,9 +19,40 @@ import {
   weightOf,
 } from "./shared";
 import { Toast } from "./toast";
-import { changeProduct } from "./actions";
+import { changeOrderStatus, changeProduct } from "./actions";
 import dynamic from "next/dynamic";
 const ProductView = dynamic(() => import("./product-view").then(m => m.ProductView), { loading: () => <p role="status">Loading product…</p> });
+
+function OrderStatus({ id, label, value, notify, report }: {
+  id: string; label: string; value: string;
+  notify: (message: string) => void; report: (message: string) => void;
+}) {
+  const [busy, start] = useExclusiveTransition();
+  const [next, setNext] = useState(value);
+  const shown = busy ? next : value;
+  function change(status: string) {
+    if (busy || status === value) return;
+    if (status === "Cancelled" && !confirm("Cancel order " + label + "?")) return;
+    setNext(status);
+    notify("");
+    report("");
+    start(async () => {
+      const code = await changeOrderStatus(id, value, status).catch(() => 503);
+      if (code === 200) notify(label + " updated to " + status + ".");
+      else report(label + (code === 409 ? " changed. Check the latest status." : " could not be updated. Please try again."));
+    });
+  }
+  return (
+    <span className={"orderStatus tag " + shown}>
+      <select aria-label={"Order status for " + label} disabled={busy} aria-busy={busy}
+        value={shown} onChange={event => change(event.target.value)}>
+        {states.map(state => <option key={state}>{state}</option>)}
+      </select>
+      <ChevronDown aria-hidden="true" size={15} />
+      {busy && <small role="status">Updating…</small>}
+    </span>
+  );
+}
 
 export function Lists({
   data: d,
@@ -376,7 +407,7 @@ export function Lists({
           ))}
         </div>
       )}
-      <div className="filters">
+      <div className={orders ? "filters orderFilters" : "filters"}>
         <label>
           <Search />
           <input
@@ -486,6 +517,8 @@ export function Lists({
                     <ChevronDown size={16} aria-hidden="true" />
                     {changing.has(r.key) && <small className="statusSaving">Updating…</small>}
                   </span>
+                ) : orders && headers[i] === "Status" ? (
+                  <OrderStatus id={r.key} label={r.cells[0]} value={v} notify={notify} report={setStatusError} />
                 ) : ["Status", "Payment"].includes(headers[i]) ? (
                   <Tag value={v} />
                 ) : (

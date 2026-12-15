@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronDown, CheckCircle2 } from "lucide-react";
+import { ChevronDown, Check, X } from "lucide-react";
 import { ProductPhotos } from "./product-photos";
 import { ProductImage } from "../../components/product-image";
 import { staffAction } from "./actions";
@@ -10,7 +10,6 @@ import {
   date,
   payment,
   states,
-  Tag,
   purityOf,
   weightOf,
 } from "./shared";
@@ -265,6 +264,37 @@ export function Editor({
     </form>
   );
 }
+function OrderHistory({ order }: { order: Order }) {
+  const upcoming = states.slice(states.indexOf(order.status) + 1, -1);
+  const timeline = [{ event: "Order placed", at: order.createdAt }, ...(order.history ?? [])];
+  const format = new Intl.DateTimeFormat("en-GB", {
+    day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit",
+    hour12: true, timeZone: "Asia/Karachi",
+  });
+  return (
+    <section className="box internal">
+      <h2>Order history</h2>
+      <ol className="orderTimeline">
+        {timeline.map(({ event, at }, index) => (
+          <li key={index}>
+            <span><Check aria-hidden="true" /></span>
+            <div>{event}<time dateTime={at}>{format.format(new Date(at)).replace(/(am|pm)$/, m => m.toUpperCase())}</time></div>
+          </li>
+        ))}
+        {payment(order) === "Pending verification" && (
+          <li className="needsReview">
+            <span><Check aria-hidden="true" /></span>
+            <div>Awaiting payment verification<small>Action required</small></div>
+          </li>
+        )}
+        {upcoming.length > 0 && order.status !== "Cancelled" && (
+          <li className="upcoming"><span /><div>{upcoming.join(" → ")}<small>Pending</small></div></li>
+        )}
+      </ol>
+    </section>
+  );
+}
+
 export function OrderDetail({
   pending,
   order: o,
@@ -279,11 +309,13 @@ export function OrderDetail({
   products: Item[];
 }) {
   const [pay, setPay] = useState(payment(o));
+  const subtotal = o.items.reduce((sum, item) => sum + (item.price ?? 0) * (item.quantity ?? 1), 0);
+  const delivery = o.total - subtotal;
   return (
     <>
-      <div className="chips">
-        <Tag value={o.status} />
-        <Tag value={payment(o)} />
+      <div className="chips orderBadges">
+        <span className={"tag " + o.status}>Order: {o.status}</span>
+        <span className={"tag " + payment(o)}>Payment: {payment(o)}</span>
       </div>
       <form data-panel-save inert={!!pending} action={staffAction} className="mjGrid" id="order">
         <input type="hidden" name="action" value="order" />
@@ -292,79 +324,43 @@ export function OrderDetail({
         <input type="hidden" name="id" value={o._id} />
         <input type="hidden" name="proofAt" value={o.proofAt ?? ""} />
         <div>
-          <section className="box">
+          <section className="box orderItems">
             <h2>Items ({o.items.length})</h2>
-            {o.items.map((p) => (
-              <div className="line" key={p.slug}>
-                <ProductImage
-                  product={products.find((x) => x.slug === p.slug) ?? p}
-                />
-                <div>
-                  {p.name}
-                  <p>{p.slug}</p>
+            {o.items.map(item => {
+              const product = products.find(p => p.slug === item.slug);
+              const specs = item.sku ? [item.sku, item.purity, item.weight && item.weight + " g"]
+                : product ? [product.sku, purityOf(product), weightOf(product)] : [];
+              const description = specs.filter(v => v && v !== "—").join(" · ");
+              return (
+                <div className="orderPiece" key={item.slug}>
+                  <ProductImage product={product ?? item} width={160} />
+                  <div><strong>{item.name}</strong>{description && <p>{description}</p>}</div>
+                  <span>Qty {item.quantity ?? 1}</span>
+                  <strong>{money((item.price ?? 0) * (item.quantity ?? 1))}</strong>
                 </div>
-                Qty {p.quantity ?? 1}{" "}
-                <strong>{money((p.price ?? 0) * (p.quantity ?? 1))}</strong>
-              </div>
-            ))}
-            <hr />
-            <div className="line">
-              Subtotal <span />
-              {money(o.total)}
-            </div>
-            <div className="line">
-              Total <span />
-              <h2>{money(o.total)}</h2>
-            </div>
+              );
+            })}
+            <dl className="orderAmounts">
+              <div><dt>Subtotal</dt><dd>{money(subtotal)}</dd></div>
+              <div><dt>Delivery</dt><dd>{delivery ? money(delivery) : "Free"}</dd></div>
+              <div><dt>Total</dt><dd>{money(o.total)}</dd></div>
+            </dl>
           </section>
-          <section className="box internal">
-            <h2>Order history</h2>
-            {[
-              { event: "Order placed", at: o.createdAt },
-              ...(o.history ?? []),
-            ].map((h, i) => (
-              <div key={i} className="line">
-                <CheckCircle2 />
-                <div>
-                  {h.event}
-                  <p>
-                    {date(h.at)} ·{" "}
-                    {new Date(h.at).toLocaleTimeString("en-GB", {
-                      timeZone: "Asia/Karachi",
-                    })}{" "}
-                    PKT
-                  </p>
-                </div>
-              </div>
-            ))}
-          </section>
+          <OrderHistory order={o} />
         </div>
         <div>
-          <section className="box internal">
+          <section className="box internal paymentVerification">
             <h2>Payment verification</h2>
-            <div className="line">
-              Method
-              <span />
-              <strong>{o.method || "COD"}</strong>
-            </div>
+            <dl>
+              <div><dt>Method</dt><dd>{o.method || "COD"}</dd></div>
+              <div><dt>Amount due</dt><dd>{money(o.paid || pay === "Verified" ? 0 : o.total)}</dd></div>
+            </dl>
             {o.proofAt && (
-              <a href={"/api/proofs/" + o._id} target="_blank" rel="noreferrer">
-                <small>Payment receipt · Open full size</small>
-                <img
-                  alt="Payment receipt"
-                  className="payment-proof"
-                  src={"/api/proofs/" + o._id}
-                />
+              <a href={"/api/proofs/" + o._id} target="_blank" rel="noreferrer"
+                aria-label="Open payment receipt in a new tab">
+                <img alt="Payment receipt" className="payment-proof" src={"/api/proofs/" + o._id} />
               </a>
             )}
-            <div className="line">
-              Amount due
-              <span />
-              <strong>
-                {money(o.paid || pay === "Verified" ? 0 : o.total)}
-              </strong>
-            </div>
-            <Tag value={pay} />
             <input
               type="hidden"
               name="paid"
@@ -384,7 +380,7 @@ export function OrderDetail({
                   o.paid || (!!o.method && o.method !== "COD" && !o.proofAt)
                 }
               >
-                Verify Payment
+                <Check aria-hidden="true" /> Verify Payment
               </button>
               <button
                 type="button"
@@ -392,7 +388,7 @@ export function OrderDetail({
                 onClick={() => setPay("Rejected")}
                 disabled={o.paid || !o.proofAt}
               >
-                Reject
+                <X aria-hidden="true" /> Reject
               </button>
             </div>
             {pay !== payment(o) && (
@@ -403,11 +399,12 @@ export function OrderDetail({
             <h2>Update order</h2>
             <label>
               Order status
-              <select name="status" defaultValue={o.status}>
-                {states.map((s) => (
-                  <option key={s}>{s}</option>
-                ))}
-              </select>
+              <span className="editorSelect">
+                <select name="status" defaultValue={o.status}>
+                  {states.map(s => <option key={s}>{s}</option>)}
+                </select>
+                <ChevronDown size={16} aria-hidden="true" />
+              </span>
             </label>
             <label>
               Courier tracking number

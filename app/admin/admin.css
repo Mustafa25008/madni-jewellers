@@ -896,7 +896,8 @@
   max-height: 310px;
   object-fit: contain;
   border-radius: 12px;
-  margin-top: 12px;
+  aspect-ratio: 1.85;
+  cursor: zoom-in;
 }
 .admin-area button:disabled {
   cursor: not-allowed;
@@ -1407,3 +1408,107 @@ dialog.productView::-webkit-scrollbar { display: none; }
   padding: 12px;
 }
 .loginMfa .tools button { flex: 1; min-height: 46px; }
+
+.filters.orderFilters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(2, 15rem);
+}
+.orderFilters label:first-child { min-width: 0; }
+.orderFilters label select { flex: 1; width: 100%; min-width: 0; text-overflow: ellipsis; }
+.orderStatus.tag { position: relative; padding: 0; }
+.orderStatus.Shipped { background: #f4e7cb; color: #805315; }
+.admin-area .orderStatus select {
+  appearance: none;
+  background: transparent;
+  color: inherit;
+  border: 0;
+  border-radius: inherit;
+  min-height: 32px;
+  padding: 5px 32px 5px 12px;
+  width: auto;
+  font: inherit;
+  cursor: pointer;
+}
+.orderStatus option { color: #20332d; background: white; }
+.orderStatus svg { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+.admin-area .orderStatus small[role="status"] {
+  position: absolute; top: 100%; left: 0; width: 100%; padding: 0; margin: 0;
+  background: transparent; font-size: 10px; text-align: center; color: #675f51;
+}
+@media (max-width: 1120px) {
+  .filters.orderFilters { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .orderFilters label:first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 520px) {
+  .filters.orderFilters { grid-template-columns: minmax(0,1fr); }
+}
+
+.orderBadges { gap: 12px; }
+.orderBadges .tag.Shipped { background: #f4e7cb; color: #805315; }
+.orderPiece {
+  display: grid;
+  grid-template-columns: 60px minmax(0,1fr) auto auto;
+  align-items: center;
+  gap: 14px;
+  font-size: 14px;
+}
+.orderPiece .product-image {
+  width: 60px;
+  height: 60px;
+  margin: 0;
+  border-radius: 10px;
+  background: #f6eddb;
+}
+.orderPiece strong { font-weight: 600; }
+.orderPiece p, .orderPiece > span, .orderAmounts dt { color: #756c60; }
+.orderPiece p { font-size: 12px; padding-top: 3px; }
+.orderAmounts {
+  display: grid;
+  gap: 13px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  margin: 0;
+  font-size: 14px;
+}
+.orderAmounts div { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.orderAmounts dd { text-align: right; margin: 0; font-weight: 500; }
+.orderAmounts div:last-child dt { color: inherit; font-size: 16px; font-weight: 600; }
+.orderAmounts div:last-child dd { font-size: 20px; font-weight: 700; color: var(--green); }
+.orderTimeline { margin: 0; padding: 0; display: grid; gap: 16px; list-style: none; }
+.orderTimeline li { display: flex; align-items: flex-start; gap: 14px; font-size: 14px; font-weight: 500; }
+.orderTimeline li > span {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin-top: 2px;
+  color: white;
+  border-radius: 50%;
+  background: var(--green);
+}
+.orderTimeline li > span svg { width: 15px; height: 15px; stroke-width: 3.5; }
+.orderTimeline :is(time,small) { display: block; color: #72685b; font-size: 12px; font-weight: 400; }
+.orderTimeline .needsReview span { background: #bb8735; }
+.orderTimeline .needsReview small { color: #b0490a; }
+.orderTimeline .upcoming { color: #746a60; }
+.orderTimeline .upcoming span { background: transparent; border: 2px solid var(--line); }
+#order .orderItems { container-type: inline-size; }
+@container (max-width: 430px) {
+  .orderPiece { grid-template-columns: 52px auto minmax(0,1fr); gap: 6px 10px; }
+  .orderPiece .product-image { grid-row: span 2; width: 52px; height: 52px; }
+  .orderPiece > div:nth-child(2) { grid-column: 2 / -1; }
+  .orderPiece > strong { text-align: right; }
+}
+.orderTimeline li small { text-transform: none; letter-spacing: normal; }
+
+.paymentVerification dl { display: grid; gap: 14px; margin: 0; font-size: 14px; }
+.paymentVerification dl div { display: flex; justify-content: space-between; gap: 12px; }
+.paymentVerification dt { color: #756c60; }
+.paymentVerification dd { margin: 0; font-weight: 600; text-align: right; }
+.paymentVerification dl div:last-child dd { color: var(--green); }
+.paymentVerification .pair { gap: 10px; }
+.paymentVerification .pair button { flex: 1 1 112px; padding: 0 6px; gap: 5px; }
+.paymentVerification .pair svg { width: 16px; height: 16px; flex: none; }
+.paymentVerification .pair .primary { background: #117b50; color: white; }
+.paymentVerification .pair .danger { border-color: #ce4134; color: #bc2716; }

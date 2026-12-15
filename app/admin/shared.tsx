@@ -36,7 +36,7 @@ export type Order = {
   address: string;
   tracking?: string;
   note?: string;
-  items: Product[];
+  items: (Product & Pick<Item, "sku" | "purity" | "weight">)[];
   history?: { at: string; event: string }[];
 };
 export type Data = {

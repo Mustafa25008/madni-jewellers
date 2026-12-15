@@ -78,6 +78,14 @@ export async function notifications(): Promise<{ pending: number; unpaid: number
   return response?.ok ? response.json() : null;
 }
 
+export async function changeOrderStatus(id: string, previous: string, status: string) {
+  const token = (await cookies()).get("mj-session")?.value;
+  if (!token) return 401;
+  const result = await backendGet("/api/account/staff/order-status", { id, previous, status }, token);
+  if (result?.ok || result?.status === 409) revalidatePath("/admin");
+  return result?.status ?? 503;
+}
+
 export async function changeProduct(id: string, operation: "activate" | "disable" | "delete" | "settings", revision?: string,
   settings?: { featured: boolean; arrival: boolean; allowCod: boolean }) {
   const token = (await cookies()).get("mj-session")?.value;
