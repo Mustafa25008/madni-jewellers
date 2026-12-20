@@ -1,33 +1,43 @@
 import { useEffect, useState } from "react";
 import { currentBag } from "../app/actions";
 import { isProduct, type Product } from "../lib/catalog";
-import { readList } from "./product-card";
+import { useShopping } from "./shopping-provider";
 
 export function useBag() {
-  const [items, setItems] = useState<Product[]>([]);
-  const [message, setMessage] = useState("Checking your bag…");
+  const { cart, account, ready, busy, change, revision } = useShopping();
+  const [available, set] = useState<Product[]>([]);
+  const [status, message] = useState("Checking your bag…");
   useEffect(() => {
+    if (!ready || account) return;
     let cancelled = false;
     async function refresh() {
-      const bag = readList("bag");
       const active = new Map<string, Product>();
-      for (let i = 0; i < bag.length; i += 30) {
-        const products = await currentBag(bag.slice(i, i + 30).map(item => item.slug));
+      for (let i = 0; i < cart.length; i += 30) {
+        const products = await currentBag(cart.slice(i, i + 30).map((item) => item.slug));
         if (cancelled) return;
         if (!Array.isArray(products) || !products.every(isProduct)) throw Error();
         for (const product of products) active.set(product.slug, product);
       }
-      const available = bag.flatMap(item => {
-        const product = active.get(item.slug);
-        return product ? [{ ...product, quantity: item.quantity }] : [];
-      });
-      setItems(available);
-      setMessage("");
+      set(
+        cart.flatMap((item) => {
+          const product = active.get(item.slug);
+          return product ? [{ ...product, quantity: item.quantity }] : [];
+        }),
+      );
+      message("");
     }
     refresh().catch(() => {
-      if (!cancelled) setMessage("Could not check availability. Please reload the page.");
+      if (!cancelled) message("Could not check availability. Please reload the page.");
     });
-    return () => { cancelled = true; };
-  }, []);
-  return { items, setItems, message };
+    return () => {
+      cancelled = true;
+    };
+  }, [cart, account, ready]);
+  return {
+    items: account ? cart : available,
+    message: !ready ? "Checking your bag…" : account ? "" : status,
+    busy,
+    change,
+    revision,
+  };
 }

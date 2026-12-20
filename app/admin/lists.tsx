@@ -19,7 +19,7 @@ import {
   weightOf,
 } from "./shared";
 import { RequestDialog } from "../../components/order-requests";
-import { Toast } from "./toast";
+import { toast as notify } from "../../components/feedback";
 import { changeOrderStatus, changeProduct } from "./actions";
 import dynamic from "next/dynamic";
 const ProductView = dynamic(() => import("./product-view").then(m => m.ProductView), { loading: () => <p role="status">Loading product…</p> });
@@ -37,7 +37,6 @@ function OrderStatus({ id, label, value, notify, report, blocked }: {
     if (busy || status === value) return;
     if (status === "Cancelled") return setCancel(true);
     setNext(status);
-    notify("");
     report("");
     start(async () => {
       const code = await changeOrderStatus(id, value, status).catch(() => 503);
@@ -67,11 +66,9 @@ export function Lists({
   data: d,
   page,
   tab,
-  saved,
   transition,
 }: {
   transition: ReturnType<typeof useExclusiveTransition>;
-  saved?: string;
   data: Data;
   page: number;
   tab: string;
@@ -86,8 +83,7 @@ export function Lists({
     customers = tab === "customers",
     payments = tab === "payments",
     orders = tab === "orders";
-  const [toast, notify] = useState(products && saved === "updated" ? "Product updated."
-    : products && saved === "created" ? "Product created." : "");
+
   const [target, setTarget] = useState<Data["products"][number]>();
   const [error, setError] = useState("");
   const [busy, start] = transition;
@@ -98,7 +94,7 @@ export function Lists({
   const [confirmed, setConfirmed] = useState(new Map<string, {
     snapshot: Data["products"][number]; published: boolean;
   }>());
-  const [statusError, setStatusError] = useState("");
+  const setStatusError = (message:string) => notify(message,true);
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     if (target) dialog.current?.showModal();
@@ -110,7 +106,6 @@ export function Lists({
     locks.current.add(id);
     setChanging(previous => new Map(previous).set(id, active));
     setStatusError("");
-    notify("");
     try {
       const status = await changeProduct(id, active ? "activate" : "disable", item.updatedAt);
       if (status === 200) {
@@ -135,17 +130,18 @@ export function Lists({
 
   function deleteProduct(item: Data["products"][number]) {
     if (busy || locks.current.has(item._id)) return;
-    notify("");
     setError("");
     start(async () => {
       const status = await changeProduct(item._id, "delete", item.updatedAt).catch(() => 503);
       if (status !== 200 && status !== 202) {
-        setError(status === 409 ? "Product changed. Reload the list before trying again."
-          : "Could not confirm the change. Reload the list to check.");
+        const text=status === 409 ? "Product changed. Reload the list before trying again."
+          : "Could not confirm the change. Reload the list to check.";
+        setError(text);
+        notify(text,true,dialog.current);
         return;
       }
       setTarget(undefined);
-      if (status === 202) setError("Product deleted. Some Cloudinary photos could not be removed.");
+      if (status === 202) notify("Product deleted. Photo cleanup will retry automatically.", true);
       else notify(item.name + " deleted.");
     });
   }
@@ -416,7 +412,7 @@ export function Lists({
           ))}
         </div>
       )}
-      <div className={orders ? "filters orderFilters" : "filters"}>
+      <div className={orders ? "filters orderFilters" : products ? "filters productFilters" : "filters"}>
         <label>
           <Search />
           <input
@@ -445,7 +441,7 @@ export function Lists({
               : []
         ).map((k) => (
           <label key={k}>
-            {k}:
+            <span>{k}</span>
             <select
               value={options[k]}
               onChange={(e) => {
@@ -480,8 +476,6 @@ export function Lists({
           {customer.orders} orders · {money(customer.spent)} paid
         </section>
       )}
-      <Toast message={toast} notify={notify} />
-      {statusError && <p role="alert">{statusError}</p>}
       {error && !target && <p role="alert">{error}</p>}
       {target && (
         <dialog className="staffDialog" ref={dialog} aria-labelledby="deleteProductTitle"
@@ -509,7 +503,7 @@ export function Lists({
         {filtered.slice(index * 8, index * 8 + 8).map((r) => (
           <tr key={r.key}>
             {r.cells.map((v, i) => (
-              <td key={i}>
+              <td key={i} data-label={headers[i]}>
                 {i === 0 ? (
                   <div className="line">
                     {r.icon}
@@ -539,7 +533,7 @@ export function Lists({
                 )}
               </td>
             ))}
-            <td>
+            <td className="recordActions">
               <div className="tools">{r.actions}</div>
             </td>
           </tr>

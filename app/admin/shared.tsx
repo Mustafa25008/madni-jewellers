@@ -139,17 +139,19 @@ export function Table({
   children: ReactNode;
 }) {
   return (
-    <div className="mjTable">
-      <table>
-        <thead>
-          <tr>
-            {columns.map((x) => (
-              <th key={x}>{x}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>{children}</tbody>
-      </table>
+    <div className="adminRecords">
+      <div className="mjTable">
+        <table>
+          <thead>
+            <tr>
+              {columns.map((x) => (
+                <th key={x}>{x}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>{children}</tbody>
+        </table>
+      </div>
     </div>
   );
 }

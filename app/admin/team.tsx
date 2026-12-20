@@ -13,7 +13,7 @@ import {
   PasswordInput,
 
 } from "../../components/password-input";
-import { Toast } from "./toast";
+import { toast as notify } from "../../components/feedback";
 import { changeTeam } from "./actions";
 import { staffLoginHint, staffLoginPattern, namePattern } from "../../lib/validation";
 import { Table, date } from "./shared";
@@ -45,9 +45,9 @@ export function Team({
   const [query, search] = useState("");
   const [selected, select] = useState<Person>();
   const [remove, deleting] = useState(false);
-  const [error, report] = useState("");
-  const [toast, notify] = useState("");
-  const [statusError, setStatusError] = useState("");
+  const [error, setError] = useState("");
+  function report(text:string){ setError(text); if(text) notify(text,true,dialog.current); }
+  const setStatusError = (message:string) => notify(message,true);
   const [reset, resetting]=useState(false);
   const [key, setKey]=useState("");
   const dialog = useRef<HTMLDialogElement>(null);
@@ -76,7 +76,6 @@ export function Team({
     body.set("id", person._id);
     body.set("operation", disabled ? "disable" : "enable");
     setStatusError("");
-    notify("");
     start(async () => {
       try {
         const result = await changeTeam(body);
@@ -105,6 +104,7 @@ export function Team({
         if(operation==="resetMfa"){
           if(!result.resetKey)return report(result.status===429?"Too many attempts. Wait a minute.":"Use a fresh admin authenticator code. If you just logged in, wait for the next code.");
           setKey(result.resetKey);
+          notify("Staff MFA reset.",false,dialog.current);
           return;
         }
         if (result.status !== 200 && result.status !== 201) {
@@ -146,7 +146,6 @@ export function Team({
           />
         </label>
       </div>
-      {statusError && <p role="alert">{statusError}</p>}
       <div className="teamList">
         <Table
           columns={[
@@ -234,7 +233,6 @@ export function Team({
         {rows.length} of {data.members.length} staff members
 
       </p>
-      <Toast message={toast} notify={notify} />
       {data.admin && open && (
         <dialog
           className="staffDialog"
@@ -267,7 +265,7 @@ export function Team({
             <p>Share this one-time key privately with <strong>{selected.name}</strong> after confirming their identity. It expires in 30 minutes and cannot be viewed again after closing.</p>
             <code>{key}</code>
             <p>On the login page, open “Admin reset your MFA?” and enter the key with the usual username and password. Leave the authenticator code blank for the first step.</p>
-            <div className="tools"><button type="button" onClick={async()=>{try{await navigator.clipboard.writeText(key);report("Copied.")}catch{report("Select and copy the key manually.")}}}>Copy key</button><button className="primary" onClick={close}>Done</button></div>
+            <div className="tools"><button type="button" onClick={async()=>{try{await navigator.clipboard.writeText(key);notify("Key copied.",false,dialog.current)}catch{report("Select and copy the key manually.")}}}>Copy key</button><button className="primary" onClick={close}>Done</button></div>
             <p role="status">{error}</p>
           </div> : <form onSubmit={e=>{e.preventDefault();submit(e.currentTarget)}}>
             <input type="hidden" name="id" value={selected._id}/>

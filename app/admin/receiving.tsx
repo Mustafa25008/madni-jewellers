@@ -1,9 +1,9 @@
 "use client";
 import { useExclusiveTransition } from "../../components/submission";
-import { useState } from "react";
 import { Landmark, Smartphone, ShieldCheck } from "lucide-react";
 import type { ReceivingAccount } from "../../components/receiving";
 import { mobilePattern, validBankNumber } from "../../lib/validation";
+import { toast } from "../../components/feedback";
 import { saveReceiving } from "./actions";
 
 function AccountCard({
@@ -15,7 +15,7 @@ function AccountCard({
 }) {
   const bank = method === "Bank Transfer";
   const [busy, start] = useExclusiveTransition();
-  const [message, report] = useState("");
+  const report=(text:string)=>toast(text,true);
   return (
     <form
       className="box receiver"
@@ -32,14 +32,12 @@ function AccountCard({
           (bank && String(body.get("bank")).trim().length < 2)
         )
           return report("Use at least two characters for each name.");
-        report("");
         start(async () => {
           try {
             const status = await saveReceiving(body);
+            if(status===200)return toast("Receiving account saved.");
             report(
-              status === 200
-                ? "Saved."
-                : status === 403
+              status === 403
                   ? "Please sign in to the panel again."
                   : status === 409
                     ? "This account changed. Reload before editing."
@@ -124,7 +122,6 @@ function AccountCard({
       <button className="primary" disabled={busy}>
         {busy ? "Saving…" : account ? "Save changes" : "Add account"}
       </button>
-      {message && <span role="status">{message}</span>}
     </form>
   );
 }

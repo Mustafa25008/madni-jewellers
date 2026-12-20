@@ -1,5 +1,6 @@
 "use server";
 
+import { finish } from "../../lib/flash";
 import QRCode from "qrcode";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -56,7 +57,7 @@ export async function panelLogin(form: FormData) {
     secure: process.env.NODE_ENV === "production",
     maxAge: 3600,
   });
-  redirect("/admin");
+  return finish("/admin","login");
 }
 
 export async function saveReceiving(form: FormData) {
@@ -123,13 +124,13 @@ export async function staffAction(form: FormData) {
           : "");
   const files = form.getAll("image");
   const images: string[] = [];
-  if (files.length > 6) redirect("/admin?tab=products&error=1");
+  if (files.length > 6) return finish("/admin?tab=products&error=1","failed");
   form.delete("image");
   if (action === "product") {
     for (const image of files) {
       if (typeof image === "string") {
         if (!/^https:\/\/res\.cloudinary\.com\/[\w-]+\/image\/upload\//.test(image))
-          redirect("/admin?error=1&tab=products");
+          return finish("/admin?error=1&tab=products","failed");
         images.push(image);
         continue;
       }
@@ -137,7 +138,7 @@ export async function staffAction(form: FormData) {
         !image.size || image.size > 2000000 ||
         !["image/jpeg", "image/png", "image/webp"].includes(image.type)
       ) {
-        redirect("/admin?error=1&tab=products");
+        return finish("/admin?error=1&tab=products","failed");
       }
       const upload = await backendGet(
         "/api/account/staff/image",
@@ -146,7 +147,7 @@ export async function staffAction(form: FormData) {
         },
         jar.get("mj-session")?.value,
       );
-      if (!upload?.ok) redirect("/admin?error=1&tab=products");
+      if (!upload?.ok) return finish("/admin?error=1&tab=products","failed");
       const { url } = await upload.json();
       images.push(url);
     }
@@ -162,9 +163,9 @@ export async function staffAction(form: FormData) {
     jar.get("mj-session")?.value,
   );
   if (!response?.ok)
-    redirect(destination + "&error=" + (response?.status ?? 503));
+    return finish(destination + "&error=" + (response?.status ?? 503),"failed");
   if (action === "product" || action === "rate") updateTag("catalog");
   const saved = action !== "product" ? "1" : response.status === 202
     ? "cleanup" : form.get("id") ? "updated" : "created";
-  redirect(destination + "&saved=" + saved);
+  return finish(destination + "&saved=" + saved, saved!=="1"?saved:action==="rate"?"rate":action==="refund"?"refund":"orderUpdate");
 }

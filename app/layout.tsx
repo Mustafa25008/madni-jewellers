@@ -1,3 +1,4 @@
+import { Feedback } from "../components/feedback";
 import type { ReactNode } from "react";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/playfair-display";
@@ -9,5 +10,6 @@ export default function Layout({ children }: { children: ReactNode }) {
   return <html lang="en"><body>
     <a className="skip-link" href="#main-content">Skip to content</a>
     {children}
+    <Feedback />
   </body></html>;
 }

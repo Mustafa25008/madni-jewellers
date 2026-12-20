@@ -1,4 +1,13 @@
 export type Product = {
+  sku?: string;
+  weight?: number;
+  purity?: string;
+  stone?: string;
+  charges?: number;
+  stonePrice?: number;
+  autoPrice?: boolean;
+  createdAt?: string;
+  featured?: boolean;
   images?: string[];
   name: string;
   category?: string;
@@ -27,8 +36,7 @@ export function isProduct(value: unknown): value is Product {
     typeof product.slug === "string" &&
     product.slug.length <= 100 &&
     productSlug.test(product.slug) &&
-    (product.description === undefined ||
-      typeof product.description === "string") &&
+    (product.description === undefined || typeof product.description === "string") &&
     (product.imageUrl === undefined || typeof product.imageUrl === "string")
   );
 }

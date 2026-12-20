@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { toast } from "./feedback";
 import { orderRequest } from "../app/actions";
 import { useExclusiveTransition } from "./submission";
 
@@ -23,7 +24,8 @@ export function RequestDialog({ order, operation, staff, close }: {
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [busy, start] = useExclusiveTransition();
-  const [error, report] = useState("");
+  const [error, setError] = useState("");
+  function report(text:string){ setError(text); if(text) toast(text,true,dialog.current); }
   const title = staff && operation === "return" ? "Start return" : labels[operation];
   useEffect(() => { dialog.current?.showModal(); }, []);
   return (
@@ -62,7 +64,6 @@ export function OrderRequests({ order, staff = false, disabled = false, header =
   order: Summary; staff?: boolean; disabled?: boolean; header?: boolean;
 }) {
   const [operation, choose] = useState<Operation>();
-  const [saved, setSaved] = useState(false);
   const { request, status } = order;
   const pending = request?.state === "Pending";
   const returning = request?.kind === "Return" && request.state === "Approved";
@@ -84,7 +85,7 @@ export function OrderRequests({ order, staff = false, disabled = false, header =
     }
   }
   const refund = !header && (status === "Cancelled" || completed) && order.paid && (order.refunded ?? 0) < (order.total ?? 0);
-  if (!actions.length && (header || (!request && !refund && !saved))) return null;
+  if (!actions.length && (header || (!request && !refund))) return null;
   return <div className={header ? "orderHeaderAction" : "requestSummary"}>
     {!header && request && <>
       <strong>{request.kind} · {request.state}</strong>
@@ -94,11 +95,10 @@ export function OrderRequests({ order, staff = false, disabled = false, header =
     {refund && <p>Manual refund pending · Rs. {((order.total ?? 0) - (order.refunded ?? 0)).toLocaleString("en-US")}</p>}
     {actions.map(action => <button key={action} type="button" disabled={disabled}
       className={action === "cancel" || action === "reject" ? "danger" : "primary"}
-      onClick={() => { setSaved(false); choose(action); }}>
+      onClick={() => { choose(action); }}>
       {staff && action === "return" ? "Start return" : labels[action]}
     </button>)}
-    {!header && saved && <p role="status">Order updated.</p>}
     {operation && <RequestDialog operation={operation} order={order} staff={staff}
-      close={ok => { choose(undefined); setSaved(ok); }} />}
+      close={ok => { choose(undefined); if(ok)toast(operation==="cancel"?"Order cancelled.":staff?"Order updated.":"Request submitted."); }} />}
   </div>;
 }

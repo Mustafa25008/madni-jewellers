@@ -1,102 +1,100 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { type Product, isProduct } from "../lib/catalog";
+import { LoginPrompt, Stepper } from "./store-controls";
+import { ShoppingBag } from "lucide-react";
+import { useShopping } from "./shopping-provider";
+import { money } from "../lib/bag";
+export { money };
+import { type Product } from "../lib/catalog";
 import { ProductImage } from "./product-image";
 
-export function money(price?: number) {
-  return price === undefined
-    ? "Price on request"
-    : "Rs. " + price.toLocaleString("en-US");
+function CartAction({ inCart, disabled, onAdd }: {
+  inCart: boolean; disabled: boolean; onAdd: () => void;
+}) {
+  return inCart ? (
+          <Link href="/cart" className="button">
+            <ShoppingBag size={17} /> View Cart
+          </Link>
+        ) : (
+          <button disabled={disabled} className="button" onClick={onAdd}>
+            <ShoppingBag size={17} /> Add to Cart
+          </button>
+        );
 }
 
-export function readList(key: string): Product[] {
-  try {
-    const data = JSON.parse(localStorage.getItem(key) ?? "[]");
-    return Array.isArray(data)
-      ? data.filter(isProduct).map((item: Product) => ({
-          ...item,
-          quantity: Math.min(
-            10,
-            Math.max(1, Math.floor(Number(item.quantity) || 1)),
-          ),
-        }))
-      : [];
-  } catch {
-    return [];
-  }
+function QuickCart({ product }: { product: Product }) {
+  const { cart, ready, busy, change } = useShopping();
+  return (
+    <CartAction
+      inCart={cart.some(item => item.slug === product.slug)}
+      disabled={!ready || busy}
+      onAdd={() => void change({
+        kind: "cart", cart: [{ ...product, quantity: 1 }], notice: "Added to cart.",
+      })}
+    />
+  );
 }
 
-export function Purchase({ product }: { product: Product }) {
+export function Purchase({ product, signedIn }: { product: Product; signedIn: boolean }) {
+  const [prompt, setPrompt] = useState(false);
   const router = useRouter();
   const [opening, navigate] = useTransition();
-  const [quantity, setQuantity] = useState(1);
-  const [added, setAdded] = useState(false);
-  function add(checkout: boolean) {
-    const others = readList("bag").filter((item) => item.slug !== product.slug);
-    localStorage.setItem(
-      "bag",
-      JSON.stringify([...others, { ...product, quantity }]),
-    );
-    window.dispatchEvent(new Event("list-change"));
-    setAdded(true);
-    if (checkout) navigate(() => router.push("/checkout"));
+  const [draft, setDraft] = useState(1);
+  const { cart, ready, busy, change } = useShopping();
+  const cartQuantity = cart.find((i) => i.slug === product.slug)?.quantity ?? 0;
+  async function saveQuantity(quantity: number) {
+    const ok = await change({ kind: "cart", notice: cartQuantity?"Quantity updated.":"Added to cart.", cart: [{ ...product, quantity }] });
+    if (ok) setDraft(1);
+    return ok;
+  }
+  async function add(checkout: boolean) {
+    if (!cartQuantity && !(await saveQuantity(draft))) return;
+    if (checkout && !signedIn) setPrompt(true);
+    else if (checkout) navigate(() => router.push("/checkout"));
   }
   return (
     <>
-      <div className="actions">
-        <select
-          disabled={opening}
-          aria-label="Quantity"
-          value={quantity}
-          onChange={(event) => {
-            setQuantity(Number(event.target.value));
-            setAdded(false);
-          }}
-        >
-          {Array.from(
-            { length: 10 },
-            (_, index) => (
-              <option key={index}>{index + 1}</option>
-            ),
-          )}
-        </select>
-        <button disabled={opening || added} className="button" onClick={() => add(false)}>
-          {added ? "Added to bag" : "Add to bag"}
-        </button>
-        <button disabled={opening} className="button outline" onClick={() => add(true)}>
-          {opening ? "Opening checkout…" : "Buy now"}
-        </button>
+      <div className="buyRow">
+        <Stepper
+          disabled={opening || !ready || busy}
+          quantity={cartQuantity || draft}
+          set={cartQuantity ? saveQuantity : setDraft}
+        />
+        <CartAction inCart={!!cartQuantity} disabled={opening || !ready || busy} onAdd={() => add(false)} />
         <ListButton product={product} />
       </div>
-      {product.allowCod && <p>Cash on delivery available for this piece.</p>}
-      <p>You’ll be asked to log in or sign up when you check out.</p>
+      <button
+        disabled={opening || !ready || busy}
+        className="button outline wide"
+        onClick={() => add(true)}
+      >
+        {opening ? "Opening checkout…" : "Buy Now"}
+      </button>
+      {prompt && <LoginPrompt close={() => setPrompt(false)} />}
+      {!signedIn && (
+        <p className="guestNote">
+          Browsing is open to everyone. Sign in or create an account at checkout.
+        </p>
+      )}
     </>
   );
 }
 
 export function ListButton({ product }: { product: Product }) {
-  const key = "saved";
-  const [active, setActive] = useState(false);
-  useEffect(() => {
-    setActive(readList(key).some((item) => item.slug === product.slug));
-  }, [key, product.slug]);
+  const { favourites, ready, busy, change } = useShopping();
+  const active = favourites.includes(product.slug);
   function toggle() {
-    const others = readList(key).filter((item) => item.slug !== product.slug);
-    localStorage.setItem(
-      key,
-      JSON.stringify(active ? others : [...others, product]),
-    );
-    setActive(!active);
-    window.dispatchEvent(new Event("list-change"));
+    void change({ kind: "favourite", item: product, active: !active });
   }
   return (
     <button
+      disabled={!ready || busy}
       className="heart"
       aria-pressed={active}
-      aria-label={"Save " + product.name}
+      aria-label={product.name + " in favourites"}
       onClick={toggle}
     >
       <img src="/icons/Heart.svg" alt="" />
@@ -114,33 +112,26 @@ export function ProductGrid({
   unavailable: boolean;
 }) {
   if (unavailable)
-    return (
-      <p role="status">
-        The catalog is temporarily unavailable. Please try again later.
-      </p>
-    );
+    return <p role="status">The catalog is temporarily unavailable. Please try again later.</p>;
   return (
     <>
-      {preview && (
-        <p className="notice">Design preview · Sample products and prices</p>
-      )}
+      {preview && <p className="notice">Design preview · Sample products and prices</p>}
       {!items.length && <p>No pieces match your selection.</p>}
       <div className="grid">
         {items.map((item, index) => (
-          <article
-            className={`piece tone${[0, 1, 3, 2, 4][index % 5]}`}
-            key={item.slug}
-          >
-            <Link href={`/catalog/${item.slug}`}>
+          <article className={`piece tone${[0, 1, 3, 2, 4][index % 5]}`} key={item.slug}>
+            <Link className="pieceLink" href={`/catalog/${item.slug}`}>
               <ProductImage product={item} width={640} />
-              <small>
-                {item.category}
-                {item.arrival ? " · New arrival" : ""}
-              </small>
+              <small>{item.category}</small>
               <h3>{item.name}</h3>
-              <div>{item.material}</div>
-              <strong>{money(item.price)}</strong>
             </Link>
+            <div className="pieceFooter">
+              <div>{item.material}<strong>{money(item.price)}</strong></div>
+              {!preview && !!item.price && <QuickCart product={item} />}
+            </div>
+            {(item.arrival || item.featured) && (
+              <span className="pieceBadge">{item.arrival ? "New" : "Featured"}</span>
+            )}
             <ListButton product={item} />
           </article>
         ))}

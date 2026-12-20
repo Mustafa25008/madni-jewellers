@@ -76,17 +76,17 @@ export function Dashboard({ data: d, days, saving }: { data: Data; days: number;
           <Table columns={["Order", "Customer", "Total", "Payment", "Status"]}>
             {d.orders.slice(0, 5).map((o) => (
               <tr key={o._id}>
-                <td>
+                <td data-label="Order">
                   <Link href={"/admin?tab=orders&order=" + o._id}>
                     {numberOf(o)}
                   </Link>
                 </td>
-                <td>{o.customer?.name}</td>
-                <td>{money(o.total)}</td>
-                <td>
+                <td data-label="Customer">{o.customer?.name}</td>
+                <td data-label="Total">{money(o.total)}</td>
+                <td data-label="Payment">
                   <Tag value={payment(o)} />
                 </td>
-                <td>
+                <td data-label="Status">
                   <Tag value={o.status} />
                 </td>
               </tr>

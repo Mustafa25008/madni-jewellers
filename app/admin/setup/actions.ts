@@ -1,7 +1,7 @@
 "use server";
 
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
+import { finish } from "../../../lib/flash";
 import QRCode from "qrcode";
 import { backendGet } from "../../../lib/backend";
 
@@ -30,5 +30,5 @@ export async function enroll(previous: Enrollment, form: FormData): Promise<Enro
   }
   jar.set("mj-enroll", "", { ...options, path: "/admin/setup", maxAge: 0 });
   jar.set("mj-session", result.token, { ...options, path: "/", maxAge: 3600 });
-  redirect("/admin");
+  return finish("/admin","setup");
 }

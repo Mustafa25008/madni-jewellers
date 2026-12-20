@@ -1,4 +1,5 @@
 "use client";
+import { AdminNavigation, Brand } from "./navigation";
 import Link from "next/link";
 import {
   Bell,
@@ -31,16 +32,7 @@ const Team = dynamic(() => import("./team").then(m => m.Team), { loading });
 const Editor = dynamic(() => import("./details").then(m => m.Editor), { loading });
 const OrderDetail = dynamic(() => import("./details").then(m => m.OrderDetail), { loading });
 
-export function Brand() {
-  return (
-    <div className="mjBrand">
-      <Gem />
-      <div>
-        MADNI<span>JEWELLER</span>
-      </div>
-    </div>
-  );
-}
+export { Brand } from "./navigation";
 const sections = [
   [
     "dashboard",
@@ -128,8 +120,35 @@ export function Panel({
   const name = data.staff?.name || "Madni";
   const link = "/admin?tab=" + tab + "&page=" + page;
   const count = data.counts[tab === "payments" ? "orders" : tab];
-  return (
-    <div className="management" onSubmitCapture={submit}>
+  const notificationsControl = (<>
+            <button
+              aria-label="Notifications"
+              className="round"
+              aria-expanded={alerts}
+              onClick={() => {
+                setAlerts(!alerts);
+                if (!alerts) read(async () => setNotices(await notifications().catch(() => null)));
+              }}
+            >
+              <Bell />
+            </button>
+            {alerts && (
+              <div className="box notices">
+                {reading ? "Loading…" : !notices ? "Notifications unavailable." : <>
+                <Link href="/admin?tab=orders">
+                  {notices.pending} pending orders
+                </Link>
+                <Link href="/admin?tab=payments">
+                  {notices.unpaid} awaiting payment
+                </Link>
+                <Link href="/admin?tab=inquiries">
+                  {notices.inquiries} inquiries
+                </Link>
+                </>}
+              </div>
+            )}
+  </>);
+  const navigation = (
       <aside className="admin-rail">
         <Link href="/" title="View store">
           <Brand />
@@ -162,6 +181,10 @@ export function Panel({
           </SubmitButton>
         </form>
       </aside>
+  );
+  return (
+    <div className="management" onSubmitCapture={submit}>
+      <AdminNavigation alerts={notificationsControl} dismiss={() => setAlerts(false)}>{navigation}</AdminNavigation>
       <main id="main-content" className="workspace">
         {order && (
           <Link href={link}>
@@ -247,32 +270,7 @@ export function Panel({
                 <button form="export">Export CSV</button>
               )
             )}
-            <button
-              aria-label="Notifications"
-              className="round"
-              aria-expanded={alerts}
-              onClick={() => {
-                setAlerts(!alerts);
-                if (!alerts) read(async () => setNotices(await notifications().catch(() => null)));
-              }}
-            >
-              <Bell />
-            </button>
-            {alerts && (
-              <div className="box notices">
-                {reading ? "Loading…" : !notices ? "Notifications unavailable." : <>
-                <Link href="/admin?tab=orders">
-                  {notices.pending} pending orders
-                </Link>
-                <Link href="/admin?tab=payments">
-                  {notices.unpaid} awaiting payment
-                </Link>
-                <Link href="/admin?tab=inquiries">
-                  {notices.inquiries} inquiries
-                </Link>
-                </>}
-              </div>
-            )}
+            <div className="desktopAlerts">{notificationsControl}</div>
           </div>
         </div>
         {params.error && (
@@ -285,8 +283,8 @@ export function Panel({
           </p>
         )}
         {params.saved === "cleanup" ? (
-          <p role="alert">Product saved. Some photos could not be deleted from Cloudinary. Save this product again to retry.</p>
-        ) : tab !== "products" && params.saved && <p role="status">Changes saved.</p>}
+          <p role="alert">Product saved. Some photos could not be deleted from Cloudinary. Cleanup will retry automatically.</p>
+        ) : null}
         {editing ? (
           <Editor saving={saving} requestId={requestId} onPreparing={setPreparing} item={item} page={page} rate={data.rate?.value} />
         ) : order ? (
@@ -307,7 +305,7 @@ export function Panel({
         ) : tab === "dashboard" ? (
           <Dashboard saving={saving} data={data} days={days} />
         ) : (
-          <Lists transition={listTransition} saved={params.saved} data={data} tab={tab} page={page} />
+          <Lists transition={listTransition} data={data} tab={tab} page={page} />
         )}
         {!editing && !order && count > data.limit && (
           <div className="tools">

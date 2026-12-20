@@ -1,7 +1,12 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="icon/gem">
-<path id="Vector" d="M7.5 3.75H22.5L27.5 11.25L15 27.5L2.5 11.25L7.5 3.75Z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#B8893B"/>
-<path id="Vector_2" d="M13.75 3.75L10 11.25L15 27.5L20 11.25L16.25 3.75" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#B8893B"/>
-<path id="Vector_3" d="M2.5 11.25H27.5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#B8893B"/>
-</g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 32" width="36" height="32">
+  <defs>
+    <linearGradient id="metal" x2="1" y2=".3">
+      <stop stop-color="#ac7020"/><stop offset=".42" stop-color="#ffe399"/><stop offset=".72" stop-color="#bd7d23"/><stop offset="1" stop-color="#ffe3a0"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#metal)" stroke="#ab7326" stroke-linejoin="round" d="M1 10 10 2H26L35 10 18 30Z"/>
+  <path fill="#ffe4a0" d="M1 10 10 2 13 10ZM18 30 23 10H35Z"/>
+  <path fill="#ad7226" d="M13 10 18 30 1 10ZM18 2 23 10H13Z" opacity=".7"/>
+  <path fill="#f6cd75" d="M13 10H18V30Z"/>
+  <path fill="none" stroke="#ae7b32" stroke-width=".9" stroke-linejoin="round" d="M1 10H35M10 2 13 10 18 30 23 10 26 2M13 10 18 2 23 10"/>
 </svg>

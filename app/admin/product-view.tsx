@@ -1,3 +1,4 @@
+import { toast } from "../../components/feedback";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Banknote, ChevronLeft, ChevronRight, House, ImageOff, Pencil, Sparkles, X } from "lucide-react";
@@ -62,7 +63,8 @@ export function ProductView({ product, editHref, onClose, onSaved }: {
   const dialog = useRef<HTMLDialogElement>(null);
   const router = useRouter();
   const [busy, start] = useExclusiveTransition();
-  const [error, report] = useState("");
+  const [error, setError] = useState("");
+  function report(text:string){ setError(text); if(text) toast(text,true,dialog.current); }
   const [settings, setSettings] = useState({
     featured: !!product.featured, arrival: !!product.arrival, allowCod: !!product.allowCod,
   });

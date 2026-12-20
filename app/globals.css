@@ -202,3 +202,28 @@ form label {display:grid;gap:8px}
 }
 .orderRequestDialog button.primary, .requestSummary button.primary { background: var(--green); color: white; }
 .requestSummary button.danger { color: #af2a1f; }
+
+/* Shared store and administration wordmark */
+:is(.logo,.mjBrand) > img { width:1.2em; height:auto; flex:none; }
+.brandText { font:700 1em/1.2 var(--serif); letter-spacing:.19em; }
+:is(.logo,.mjBrand) .brandText small {
+  display:flex; align-items:center; gap:.65em; margin:.55em 0 0;
+  color:#c18c35; font:600 .4em/1.2 "Inter Variable",sans-serif; letter-spacing:.42em;
+}
+.brandText small::after { content:""; width:.41em; height:.41em; border-radius:50%; background:currentColor; }
+
+.siteToast {
+  position:fixed; z-index:10000; bottom:calc(20px + env(safe-area-inset-bottom)); right:20px;
+  display:flex; align-items:center; gap:12px; padding:12px 14px 12px 18px;
+  max-width:min(420px,calc(100vw - 40px)); background:var(--green); color:white;
+  border-radius:12px; box-shadow:0 6px 35px #0c2a2333; font-size:14px; line-height:1.5;
+  overflow-wrap:anywhere;
+}
+.siteToast[role=alert] {background:#882d28}
+.siteToast svg {flex:none}
+.siteToast button {display:grid;place-items:center;color:white;background:none;border:0;padding:6px}
+.siteToast button:hover {background:#ffffff24}
+.removeDialog {width:min(410px,92vw);border:1px solid #e6dcc9;border-radius:18px;margin:auto;padding:26px;color:var(--green)}
+.removeDialog::backdrop {background:#092820ad}
+.removeDialog > svg {color:#b32b24}
+.removeDialog > div {display:flex;justify-content:space-between;gap:12px;margin-top:24px}

@@ -1,3 +1,4 @@
+import { backendGet } from "../../lib/backend";
 import Link from "next/link";
 import { Icon, categories } from "../../components/site";
 import { getCollection } from "../../lib/store";
@@ -5,58 +6,141 @@ import { ProductGrid } from "../../components/product-card";
 import { ProductImage } from "../../components/product-image";
 
 const benefits = [
-  ["Shield1", "Certified Purity", "Every piece is hallmarked and comes with an authenticity certificate."],
+  [
+    "Shield1",
+    "Certified Purity",
+    "Every piece is hallmarked and comes with an authenticity certificate.",
+  ],
   ["Card", "Transparent Pricing", "Price shown as gold value + making charges, based on today’s rate."],
   ["Lock1", "Flexible payments", "Choose from available payment methods at checkout."],
   ["Truck1", "Insured Delivery", "Fully insured doorstep delivery across Pakistan."],
 ];
 
 export default async function Home() {
-  const collection = await getCollection();
-  const hero = collection.items.find(item => item.imageUrl && item.category === "Necklaces");
-  const bridal = collection.items.find(item => item.imageUrl && item.category === "Bridal");
-  return <>
-    <section className="container hero">
-      <div>
-        <small>Handcrafted gold &amp; diamond jewellery</small>
-        <h1>Timeless jewellery for life’s most precious moments</h1>
-        <p>Discover gold, diamond and bridal collections with transparent pricing.</p>
-        <div className="actions">
-          <Link className="button" href="/catalog">Shop Collection <Icon name="Right" /></Link>
-          <Link className="button outline" href="/catalog?category=Bridal">Explore Bridal</Link>
+  const [collection, response] = await Promise.all([getCollection(), backendGet("/api/products/info/rate")]);
+  const rate = response?.ok ? await response.json().catch(() => null) : null;
+  const price = Number.isFinite(rate?.value) && rate.value > 0 ? Math.round(rate.value * 22 / 24) : null;
+  const updated = new Date(rate?.updatedAt ?? "");
+  const day = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Karachi", day:"numeric", month:"short", year:"numeric" });
+  const stamp = Number.isFinite(updated.getTime()) ? day.format(updated) : "";
+  const today = stamp === day.format(new Date());
+  const hero = collection.items.find((item) => item.imageUrl && item.category === "Necklaces");
+  const bridal = collection.items.find((item) => item.imageUrl && item.category === "Bridal");
+  return (
+    <>
+      <section className="container hero">
+        <div>
+          <small>Handcrafted gold &amp; diamond jewellery</small>
+          <h1>Timeless jewellery <br />for life’s most <br />precious moments</h1>
+          <p>
+            Discover certified gold, diamond and bridal collections with transparent pricing, insured
+            delivery and flexible payment options.
+          </p>
+          <div className="actions">
+            <Link className="button" href="/catalog">
+              Shop Collection <Icon name="Right" />
+            </Link>
+            <Link className="button outline" href="/catalog?category=Bridal">
+              Explore Bridal
+            </Link>
+          </div>
+          <div id="assurances" className="trust">
+            <span>
+              <Icon name="Shield" />
+              Certified purity
+            </span>
+            <span>
+              <Icon name="Truck" />
+              Insured delivery
+            </span>
+            <span>
+              <Icon name="Lock" />
+              Secure payment
+            </span>
+          </div>
         </div>
-        <div className="trust"><span><Icon name="Shield" />Certified purity</span><span><Icon name="Truck" />Insured delivery</span><span><Icon name="Lock" />Secure payment</span></div>
-      </div>
-      <div className="arch">{hero ? <ProductImage product={hero} priority /> : <Icon name="Gem1" />}</div>
-    </section>
-    <section className="container section">
-      <small>Collections</small><h2>Shop by category</h2>
-      <div className="categories">{categories.map((name, index) => {
-        const piece = collection.items.find(item => item.category === name && item.imageUrl);
-        return (
-        <Link href={`/catalog?category=${name}`} key={name}>
-          <div className={`tone${index}`}>{piece ? <ProductImage product={piece} /> : <Icon name="Gem2" />}</div>
-          {name === "Bridal" ? "Bridal Sets" : name}
-        </Link>);
-      })}</div>
-    </section>
-    <section className="container section">
-      <small>Just in</small>
-      <div className="row"><h2>New arrivals</h2><Link href="/catalog">View all <Icon name="Right1" /></Link></div>
-      <ProductGrid {...collection} items={collection.items.slice(0, 4)} />
-    </section>
-    <section className="bespoke">
-      <div className="container banner">
-        <div><small>Bridal &amp; custom orders</small><h2>Designing something truly special?</h2>
-          <p>Share your design idea and our master craftsmen will quote and create it for you. Bridal sets, custom rings and more.</p>
-          <Link className="button" href="/custom">Request a Custom Design</Link>
+        <div className="arch">
+          {hero ? <ProductImage product={hero} priority sizes="(max-width:760px) 92vw, 475px" /> : <Icon name="Gem1" />}
+          <div className="heroRate" id="gold-rate">
+            <div>
+              <span>{today ? "Today’s 22K rate" : "22K gold rate / tola"}</span>
+              <strong>{price ? "Rs. " + price.toLocaleString("en-US") : "Unavailable"}</strong>
+            </div>
+            {price && <div className="rateStamp" title={stamp ? "Updated " + stamp : undefined}>
+              {today ? "Per tola" : stamp || "Per tola"}
+            </div>}
+          </div>
         </div>
-        <div className="banner-art">{bridal ? <ProductImage product={bridal} /> : <Icon name="Gem4" />}</div>
-      </div>
-    </section>
-    <section className="container section benefits"><h2>Why shop with Madni Jeweller</h2>
-      <div className="grid">{benefits.map(([icon, title, copy]) =>
-        <article key={title}><div><Icon name={icon} /></div><h3>{title}</h3><p>{copy}</p></article>)}</div>
-    </section>
-  </>;
+      </section>
+      <section className="container section">
+        <small>Collections</small>
+        <h2>Shop by category</h2>
+        <div className="categories">
+          {categories.map((name, index) => {
+            const piece = collection.items.find((item) => item.category === name && item.imageUrl);
+            return (
+              <Link href={`/catalog?category=${name}`} key={name}>
+                <div className={`tone${index}`}>
+                  {piece ? (
+                    <ProductImage product={piece} width={384} sizes="(max-width:760px) 28vw, 200px" />
+                  ) : (
+                    <Icon name="Gem2" />
+                  )}
+                </div>
+                {name === "Bridal" ? "Bridal Sets" : name}
+                <span>{collection.items.filter((item) => item.category === name).length} designs</span>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+      <section className="container section">
+        <small>Just in</small>
+        <div className="row">
+          <h2>New arrivals</h2>
+          <Link href="/catalog">
+            View all <Icon name="Right1" />
+          </Link>
+        </div>
+        <ProductGrid
+          {...collection}
+          items={[...collection.items]
+            .sort((a, b) => Number(!!b.arrival) - Number(!!a.arrival))
+            .slice(0, 4)}
+        />
+      </section>
+      <section className="bespoke">
+        <div className="container banner">
+          <div>
+            <small>Bridal &amp; custom orders</small>
+            <h2>Designing something truly special?</h2>
+            <p>
+              Share your design idea and our master craftsmen will quote and create it for you. Bridal
+              sets, custom rings and more.
+            </p>
+            <Link className="button" href="/custom">
+              Request a Custom Design
+            </Link>
+          </div>
+          <div className="banner-art">
+            {bridal ? <ProductImage product={bridal} /> : <Icon name="Gem4" />}
+          </div>
+        </div>
+      </section>
+      <section id="benefits" className="container section benefits">
+        <h2>Why shop with Madni Jeweller</h2>
+        <div className="grid">
+          {benefits.map(([icon, title, copy]) => (
+            <article key={title}>
+              <div>
+                <Icon name={icon} />
+              </div>
+              <h3>{title}</h3>
+              <p>{copy}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+    </>
+  );
 }

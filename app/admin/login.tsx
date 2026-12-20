@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { CircleAlert, ShieldCheck, User } from "lucide-react";
 import { useExclusiveTransition } from "../../components/submission";
+import { toast } from "../../components/feedback";
 import { PasswordInput } from "../../components/password-input";
 import { staffLoginHint, staffLoginPattern } from "../../lib/validation";
 import { Brand } from "./panel";
@@ -66,6 +67,7 @@ export function PanelLogin({ unavailable }: { unavailable: boolean }) {
       const result = await panelLogin(form);
       if (result.error) {
         setError(result.error);
+        toast(result.error,true,dialog.current);
         entry?.select();
       } else if (result.step) {
         setQr(result.qr ?? "");

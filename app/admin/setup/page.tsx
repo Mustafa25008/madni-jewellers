@@ -1,5 +1,6 @@
 "use client";
 
+import { Wordmark } from "../../../components/wordmark";
 import {PasswordInput} from "../../../components/password-input";
 import { useActionState } from "react";
 import { enroll } from "./actions";
@@ -10,7 +11,7 @@ export default function Setup() {
   return (
     <main className="admin-auth" id="main-content">
       <form className="panel" action={action}>
-        <small>Madni Jeweller</small>
+        <div className="mjBrand"><Wordmark /></div>
         <h1>Set up panel access</h1>
         {state.error && <p role="alert">{state.error}</p>}
         {state.qr ? (
@@ -84,5 +85,3 @@ export default function Setup() {
     </main>
   );
 }
-
-

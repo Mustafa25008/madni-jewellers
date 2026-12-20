@@ -1,0 +1,269 @@
+import { Profile } from "./profile";
+import Link from "next/link";
+import { Check, CheckCircle } from "lucide-react";
+import type { Product } from "../lib/catalog";
+import type { Shopper } from "../lib/shopper";
+import { money } from "../lib/bag";
+import { Summary, Steps } from "./store-summary";
+import { Invoice, Reorder } from "./reorder";
+import { ProductImage } from "./product-image";
+import { OrderRequests, type OrderRequest } from "./order-requests";
+import { OrderConfirmation } from "./checkout-fields";
+
+export type StoreOrder = {
+  orderNumber: string;
+  _id: string;
+  createdAt: string;
+  items: Product[];
+  total: number;
+  status: string;
+  method?: string;
+  proofAt?: string;
+  rejected?: boolean;
+  paid: boolean;
+  paidAt?: string;
+  refunded?: number;
+  request?: OrderRequest;
+  tracking?: string;
+  recipient?: string;
+  address?: string;
+  phone?: string;
+  delivery?: string;
+  receivingVersion?: string;
+  progress?: { event: string; at: string }[];
+};
+const date = (s: string) =>
+  new Date(s).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "Asia/Karachi",
+  });
+function payment(o: StoreOrder) {
+  return o.paid
+    ? "Paid · Verified"
+    : o.status === "Cancelled"
+      ? "Cancelled"
+      : o.rejected
+        ? "Proof rejected — upload a new receipt"
+        : o.proofAt
+          ? "Pending verification"
+          : o.method && o.method !== "COD"
+            ? "Awaiting payment"
+            : "Pay on delivery";
+}
+function Badge({ o }: { o: StoreOrder }) {
+  return (
+    <span className={"orderBadge " + o.status}>
+      {o.status === "Pending" && !o.paid ? payment(o) : o.status}
+    </span>
+  );
+}
+export function Orders({
+  user,
+  orders,
+  view,
+  filter,
+}: {
+  user: Shopper | null;
+  orders: StoreOrder[];
+  view?: string;
+  filter?: string;
+}) {
+  const rows = orders.filter((o) =>
+    filter === "Active"
+      ? !["Delivered", "Cancelled"].includes(o.status)
+      : ["Delivered", "Cancelled"].includes(filter || "")
+        ? o.status === filter
+        : true,
+  );
+  return (
+    <section className="storePage container">
+      <div className="crumb">
+        <Link href="/">Home</Link> › My Account › {view==="profile"?"Profile":"My Orders"}
+      </div>
+      <div className="accountContent">
+        {view === "profile" ? (user ? <Profile user={user}/> : <p>Profile unavailable. Please try again.</p>) : (
+          <div>
+            <h1>My Orders</h1>
+            <div className="pills">
+              {["All", "Active", "Delivered", "Cancelled"].map((f) => (
+                <Link
+                  aria-current={(filter || "All") === f ? "page" : undefined}
+                  key={f}
+                  href={"/orders?filter=" + f}
+                >
+                  {f}
+                </Link>
+              ))}
+            </div>
+            {!rows.length && (
+              <p>
+                No orders here yet. <Link href="/catalog">Shop jewellery</Link>
+              </p>
+            )}
+            {rows.map((o) => (
+              <article key={o._id} className="panel orderCard">
+                <div className="row">
+                  <div>
+                    <strong>Order {o.orderNumber}</strong>
+                    <p>Placed on {date(o.createdAt)}</p>
+                  </div>
+                  <Badge o={o} />
+                </div>
+                <div className="row">
+                  <div className="thumbs">
+                    {o.items.slice(0, 3).map((item, i) => (
+                      <ProductImage key={i} product={item} width={128} />
+                    ))}
+                    {o.items.length > 3 && "+" + (o.items.length - 3)}
+                  </div>
+                  <div>
+                    Total
+                    <br />
+                    <strong>{money(o.total)}</strong>
+                  </div>
+                  <div className="actions">
+                    <Link className="button outline" href={"/orders?order=" + o.orderNumber}>
+                      View Details
+                    </Link>
+                    {o.status !== "Cancelled" && <Reorder items={o.items} />}
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+export function OrderView({
+  o,
+  placed,
+  user,
+  children,
+}: {
+  o: StoreOrder;
+  placed: boolean;
+  user: Shopper | null;
+  children: React.ReactNode;
+}) {
+  const person = o.recipient || user?.name;
+  const address = (
+    <div className="panel">
+      <h2>{o.delivery === "Pickup" ? "Showroom pickup" : "Delivery address"}</h2>
+      {person}
+      <p>
+        {o.address}
+        <br />
+        {o.phone}
+      </p>
+    </div>
+  );
+  const pay = (
+    <div className="panel">
+      <h2>Payment</h2>
+      <b>{o.method || "COD"}</b>
+      <p>{payment(o)}</p>
+      {!!o.refunded && <p>Refunded · {money(o.refunded)}</p>}
+    </div>
+  );
+  const link = "/orders?order=" + o.orderNumber;
+  if (placed)
+    return (
+      <section className="container storePage confirmation">
+        <OrderConfirmation slugs={o.items.map((i) => i.slug)} />
+        <Steps complete />
+        <CheckCircle className="successMark" />
+        <h1>Thank you{person ? ", " + person.split(" ")[0] : ""}!</h1>
+        <p>
+          Your order {o.orderNumber} was placed on {date(o.createdAt)}.
+        </p>
+        {!o.paid && o.method && o.method !== "COD" && (
+          <p className="guestNote">{payment(o)} · The shop will verify your transfer.</p>
+        )}
+        <div className="trio">
+          {address}
+          {pay}
+          <div className="panel">
+            <h2>Delivery method</h2>
+            {o.delivery === "Pickup" ? "Showroom pickup" : "Insured home delivery"}
+            <p>Track updates in My Orders.</p>
+          </div>
+        </div>
+        <Summary items={o.items} total={o.total} />
+        {children}
+        <div className="actions">
+          <Link className="button" href={link}>
+            Track My Order
+          </Link>
+          <Link className="button outline" href="/catalog">
+            Continue Shopping
+          </Link>
+        </div>
+      </section>
+    );
+  const stages = ["Pending", "Processing", "Shipped", "Delivered"];
+  const progress = [
+    { label: "Order placed", at: o.createdAt, done: true },
+    ...(o.method === "COD" && !o.paid
+      ? []
+      : [{ label: "Payment verified", at: o.paidAt, done: o.paid }]),
+    ...stages
+      .slice(1)
+      .map((label, i) => ({
+        label,
+        done: stages.indexOf(o.status) > i,
+        at: o.progress?.find((e) => e.event === label)?.at,
+      })),
+  ];
+  return (
+    <section className="container storePage orderView">
+      <div className="crumb">
+        <Link href="/">Home</Link> › <Link href="/orders">My Orders</Link> › {o.orderNumber}
+      </div>
+      <div className="row">
+        <h1>
+          Order {o.orderNumber} <Badge o={o} />
+        </h1>
+        <Invoice />
+      </div>
+      <section className="panel track">
+        <h2>Order progress</h2>
+        {o.status === "Cancelled" ? (
+          <p>Cancelled · Placed on {date(o.createdAt)}</p>
+        ) : (
+          <ol>
+            {progress.map((s) => (
+              <li key={s.label} className={s.done ? "done" : ""}>
+                <b>{s.done && <Check />}</b>
+                {s.label}
+                <p>{s.at ? date(s.at) : s.done ? "Complete" : "Pending"}</p>
+              </li>
+            ))}
+          </ol>
+        )}
+        {o.tracking && <p>Courier tracking number · {o.tracking}</p>}
+      </section>
+      <div className="split">
+        <div className="stack">
+          <Summary items={o.items} total={o.total} title="Items" />
+          {children}
+        </div>
+        <div className="stack">
+          {address}
+          {pay}
+          <div className="panel help">
+            <h2>Need help?</h2>
+            <OrderRequests order={o} />
+            <Link className="sandBtn wide" href={"/custom?order=" + o.orderNumber}>
+              Contact Support
+            </Link>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
