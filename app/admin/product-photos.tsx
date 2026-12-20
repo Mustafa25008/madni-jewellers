@@ -1,14 +1,16 @@
+import { toast } from "../../components/feedback";
+import { imageError } from "../../lib/images";
 import { useEffect, useRef, useState } from "react";
 import { Upload, X } from "lucide-react";
 import { ProductImage } from "../../components/product-image";
 import type { Item } from "./shared";
 
 type Photo = string | File;
+// Keep six prepared files inside the 13 MB server action request budget.
 const limit = 2_000_000;
 
 async function prepare(file: File) {
-  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
-      !file.size || file.size > 25_000_000) throw Error();
+  if (imageError(file)) throw Error();
   const bitmap = await createImageBitmap(file);
   try {
     if (file.size <= limit) return file;
@@ -56,7 +58,8 @@ export function ProductPhotos({ item, onPreparing }: { item?: Item; onPreparing:
   const [photos, setPhotos] = useState<Photo[]>(() =>
     Array.from(new Set([item?.imageUrl, ...(item?.images ?? [])].filter((url): url is string => !!url))));
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [error, showError] = useState("");
+  function setError(text:string) { showError(text); if(text) toast(text,true); }
   const picker = useRef<HTMLInputElement>(null);
 
   async function add(files: File[]) {
@@ -75,7 +78,7 @@ export function ProductPhotos({ item, onPreparing }: { item?: Item; onPreparing:
       try { added.push(await prepare(file)); }
       catch { failed.push(file.name); }
     }
-    if (failed.length) setError("Could not prepare " + failed.join(", ") + ". Try a smaller JPEG, PNG or WebP up to 25 MB.");
+    if (failed.length) setError("Could not prepare " + failed.join(", ") + ". Try a smaller JPEG, PNG or WebP up to 10 MB.");
     setPhotos(current => [...current, ...added]);
     picker.current?.setCustomValidity("");
     onPreparing(false);
@@ -89,7 +92,7 @@ export function ProductPhotos({ item, onPreparing }: { item?: Item; onPreparing:
       onDrop={e => { e.preventDefault(); void add(Array.from(e.dataTransfer.files)); }}>
       <Upload />
       {busy ? "Preparing photos…" : "Drag & drop or click to upload"}
-      <p>JPEG, PNG or WebP · Up to 25 MB each</p>
+      <p>JPEG, PNG or WebP · Up to 10 MB each</p>
       <input ref={picker} type="file" multiple accept="image/jpeg,image/png,image/webp"
         onClick={e => { if (busy) e.preventDefault(); }}
         onChange={e => {

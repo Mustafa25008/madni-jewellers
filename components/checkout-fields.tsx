@@ -1,5 +1,6 @@
 "use client";
 
+import { ProofInput } from "./proof-input";
 import { AddressFields } from "./address-fields";
 import { Steps, Summary } from "./store-summary";
 import { Truck, MapPin, CreditCard, LockKeyhole, Upload } from "lucide-react";
@@ -175,19 +176,8 @@ export function CheckoutFields({
                     <label className="dropProof">
                       <Upload />
                       Upload payment receipt
-                      <input
-                        type="file"
-                        name="proof"
-                        accept="image/jpeg,image/png,image/webp"
-                        onChange={(e) => {
-                          const input = e.currentTarget;
-                          input.setCustomValidity(
-                            (input.files?.[0]?.size ?? 0) > 2000000 ? "Choose a file up to 2 MB." : "",
-                          );
-                          input.reportValidity();
-                        }}
-                      />
-                      JPEG, PNG or WebP · up to 2 MB
+                      <ProofInput name="proof" />
+                      JPEG, PNG or WebP · up to 10 MB
                     </label>
                     <p>You can also upload your proof from My Orders after placing the order.</p>
                   </div>

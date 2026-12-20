@@ -1,5 +1,6 @@
 "use server";
 
+import { imageError } from "../../lib/images";
 import { finish } from "../../lib/flash";
 import QRCode from "qrcode";
 import { cookies } from "next/headers";
@@ -135,8 +136,7 @@ export async function staffAction(form: FormData) {
         continue;
       }
       if (
-        !image.size || image.size > 2000000 ||
-        !["image/jpeg", "image/png", "image/webp"].includes(image.type)
+        imageError(image)
       ) {
         return finish("/admin?error=1&tab=products","failed");
       }
@@ -147,7 +147,7 @@ export async function staffAction(form: FormData) {
         },
         jar.get("mj-session")?.value,
       );
-      if (!upload?.ok) return finish("/admin?error=1&tab=products","failed");
+      if (!upload?.ok) return finish("/admin?error=1&tab=products","photoFailed");
       const { url } = await upload.json();
       images.push(url);
     }

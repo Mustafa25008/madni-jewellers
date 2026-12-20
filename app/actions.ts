@@ -1,5 +1,6 @@
 "use server";
 
+import { imageError } from "../lib/images";
 import { finish } from "../lib/flash";
 import { shoppingSession } from "../lib/shopping-session";
 import { getCollection } from "../lib/store";
@@ -43,9 +44,7 @@ export async function submitProof(form: FormData) {
   const destination = "/orders?receipt=" + id;
   if (
     !(file instanceof File) ||
-    !file.size ||
-    file.size > 2000000 ||
-    !["image/jpeg", "image/png", "image/webp"].includes(file.type)
+    imageError(file)
   )
     return finish(destination + "&error=400","uploadFailed");
   const result = await backendGet(
@@ -92,7 +91,7 @@ export async function submitAccount(form: FormData) {
     const { id } = await response.json();
     if (proof instanceof File && proof.size) {
       const valid =
-        proof.size <= 2000000 && ["image/jpeg", "image/png", "image/webp"].includes(proof.type);
+        !imageError(proof);
       const sent = valid
         ? await backendGet(
             `/api/account/proofs/${id}`,

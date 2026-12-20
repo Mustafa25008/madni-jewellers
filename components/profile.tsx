@@ -4,6 +4,7 @@ import { Camera, ShieldCheck, MapPin, UserRound, ChevronDown } from "lucide-reac
 import type { Shopper } from "../lib/shopper";
 import { namePattern, mobilePattern } from "../lib/validation";
 import { saveProfile } from "../app/profile-actions";
+import { checkImage } from "../lib/images";
 import { toast } from "./feedback";
 import { ConfirmRemoval } from "./confirm-dialog";
 import { AddressFields } from "./address-fields";
@@ -40,7 +41,7 @@ export function Profile({user}:{user:Shopper}){
         toast(messages[task]);
       }else fail(status===401?"Please sign in again.":status===429?"Too many attempts. Please try again later.":
         status===403&&task==="password"?"Your current password is incorrect.":status===400?
-        task==="upload"?"Choose a JPEG, PNG or WebP up to 2 MB.":"Check your entries and try again.":"Could not save changes. Please try again.");
+        task==="upload"?"Choose a JPEG, PNG or WebP up to 10 MB.":"Check your entries and try again.":"Could not save changes. Please try again.");
     }catch{fail("Could not save changes. Please try again.")}
     finally{busy.current=false;setPending(null)}
   }
@@ -59,10 +60,11 @@ export function Profile({user}:{user:Shopper}){
       <div className="portrait">{user.avatar?<img className="userPhoto" src={"/api/avatar?v="+user.avatar} alt="Profile"/>:user.name.slice(0,1).toUpperCase()}</div>
       <div><h2>{user.name}</h2><p>{user.email}</p>
         <div className="profileButtons">
-          <input ref={file} hidden type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>{
+          <input ref={file} hidden type="file" accept="image/jpeg,image/png,image/webp" disabled={!!pending} onChange={async e=>{
             const image=e.target.files?.[0];e.target.value="";
             if(!image)return;
-            if(image.size>2000000)return toast("Choose a photo up to 2 MB.",true);
+            const error=await checkImage(image);
+            if(error)return toast(error,true);
             const data=new FormData();data.set("image",image);void submit("upload",data);
           }}/>
           <button disabled={!!pending} onClick={()=>file.current?.click()}><Camera size={16}/>{pending==="upload"?"Uploading…":user.avatar?"Change photo":"Add photo"}</button>
@@ -70,7 +72,7 @@ export function Profile({user}:{user:Shopper}){
             title="Remove profile photo?" description="Your initials will appear instead. You can upload a new photo at any time."
             onConfirm={()=>void submit("remove")}/>}
         </div>
-        <small>JPEG, PNG or WebP · Max 2 MB</small>
+        <small>JPEG, PNG or WebP · Max 10 MB</small>
 
       </div>
     </div>

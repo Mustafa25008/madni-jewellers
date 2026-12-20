@@ -1,3 +1,4 @@
+import { ProofInput } from "../../../components/proof-input";
 import { randomUUID } from "node:crypto";
 import { SubmitButton } from "../../../components/submission";
 import { cookies } from "next/headers";
@@ -75,7 +76,7 @@ export default async function AccountPage({
           {order._id === query.receipt && query.error && (
             <p role="alert">
               {query.error === "400"
-                ? "Choose a JPEG, PNG or WebP up to 2 MB."
+                ? "Choose a JPEG, PNG or WebP up to 10 MB."
                 : "Receipt could not be saved. Check the current order status and try again."}
             </p>
           )}
@@ -92,8 +93,8 @@ export default async function AccountPage({
               <form action={submitProof} className="receipt-form">
                 <input type="hidden" name="order" value={order._id} />
                 <label>
-                  Payment proof · JPEG, PNG or WebP up to 2 MB
-                  <input required type="file" name="image" accept="image/jpeg,image/png,image/webp" />
+                  Payment proof · JPEG, PNG or WebP up to 10 MB
+                  <ProofInput name="image" />
                 </label>
                 <p>
                   Keep the amount, date and transaction reference visible. Hide unrelated account
