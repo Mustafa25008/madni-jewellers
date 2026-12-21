@@ -653,7 +653,7 @@
   margin: 0;
 }
 .photoTile input[hidden] { display: none; }
-.admin-area .photoTile button {
+.admin-area .photoTile :is(button,span.mainPhoto) {
   position: absolute;
   min-height: 28px;
   padding: 0;
@@ -1249,7 +1249,8 @@ dialog.productView::-webkit-scrollbar { display: none; }
   border: none;
   backdrop-filter: blur(4px);
 }
-#editor .photoTile .mainPhoto[aria-pressed="true"] {
+#editor .photoTile span.mainPhoto {
+  display:grid;place-items:center;border-radius:8px;
   background: rgb(12 58 46 / 78%);
   color: white;
 }

@@ -113,12 +113,12 @@ export function ProductPhotos({ item, onPreparing }: { item?: Item; onPreparing:
             setError("");
             setPhotos(photos.filter((_, n) => n !== i));
           }}><X size={16} /></button>
-        <button type="button" className="mainPhoto" aria-pressed={i === 0}
-          title={i ? "Set as cover image" : "Cover image"}
-          aria-label={i ? "Set photo " + (i + 1) + " as cover" : "Cover image"}
-          onClick={() => setPhotos([photo, ...photos.filter((_, n) => n !== i)])}>
-          {i ? "Set cover" : "Cover"}
-        </button>
+        {i === 0 ? <span className="mainPhoto">Cover</span> :
+          <button type="button" className="mainPhoto" title="Set as cover image"
+            aria-label={"Set photo " + (i + 1) + " as cover"}
+            onClick={() => setPhotos([photo, ...photos.filter((_, n) => n !== i)])}>
+            Set cover
+          </button>}
       </div>)}
     </div>
   </section>;

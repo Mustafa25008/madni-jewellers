@@ -143,7 +143,6 @@ export function ProductView({ product, editHref, onClose, onSaved }: {
           <button disabled={busy} onClick={() => dialog.current?.close()}>Discard changes</button>
           <button disabled={busy} className="primary" onClick={save}>{busy ? "Saving…" : "Save changes"}</button>
         </> : <>
-          <button type="button" disabled={busy} onClick={() => dialog.current?.close()}>Close</button>
           <button type="button" className="primary" disabled={busy} aria-busy={busy}
             onClick={() => start(async () => { router.push(editHref); })}>
             <Pencil /> {busy ? "Opening…" : "Edit product"}

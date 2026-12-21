@@ -114,9 +114,9 @@ export function Dashboard({ data: d, days, saving }: { data: Data; days: number;
               </strong>
             </div>
           ))}
-          <button disabled={saving} className="goldBtn" onClick={() => setEdit(!edit)}>
+          {!edit && <button disabled={saving} className="goldBtn" onClick={() => setEdit(true)}>
             <Pencil /> Update Gold Rate
-          </button>
+          </button>}
           {edit && (
             <form data-panel-save inert={saving} className="goldRateForm" action={staffAction}>
               <input type="hidden" name="action" value="rate" />
@@ -131,7 +131,10 @@ export function Dashboard({ data: d, days, saving }: { data: Data; days: number;
                   required
                 />
               </label>
-              <button disabled={saving} className="primary">{saving ? "Saving…" : "Save rate"}</button>
+              <div className="tools">
+                <button type="button" disabled={saving} onClick={()=>setEdit(false)}>Cancel</button>
+                <button disabled={saving} className="primary">{saving ? "Saving…" : "Save rate"}</button>
+              </div>
             </form>
           )}
           <p>Saving recalculates prices for all products with automatic pricing.</p>

@@ -277,9 +277,9 @@ export function OrderView({
           <div className="panel help">
             <h2>Need help?</h2>
             <OrderRequests order={o} />
-            <Link className="sandBtn wide" href={"/custom?order=" + o.orderNumber}>
+            {o.status !== "Shipped" && <Link className="sandBtn wide" href={"/custom?order=" + o.orderNumber}>
               Contact Support
-            </Link>
+            </Link>}
           </div>
         </div>
       </div>

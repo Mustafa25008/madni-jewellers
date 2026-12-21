@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { useExclusiveTransition } from "../../components/submission";
 import { useState, useRef, useEffect, startTransition } from "react";
-import { Eye, Pencil, Search, Trash2, ChevronDown, X } from "lucide-react";
+import { Eye, Pencil, Search, Trash2, ChevronDown } from "lucide-react";
 import { ProductImage } from "../../components/product-image";
 import {
   Data,
@@ -482,8 +482,6 @@ export function Lists({
           onCancel={e => { e.preventDefault(); if (!busy) setTarget(undefined); }}>
           <div className="mjHead">
             <h2 id="deleteProductTitle">Delete product?</h2>
-            <button type="button" className="square" aria-label="Close" disabled={busy}
-              onClick={() => setTarget(undefined)}><X /></button>
           </div>
           <form onSubmit={e => { e.preventDefault(); deleteProduct(target); }}>
             <p>Delete <strong>{target.name} {target.sku && "(" + target.sku + ")"}</strong> and its unshared photos permanently? This cannot be undone.</p>
@@ -551,7 +549,7 @@ export function Lists({
             tab
           : "No matching " + tab}
         <div>
-          {Array.from({ length: Math.ceil(filtered.length / 8) }, (_, i) => (
+          {filtered.length > 8 && Array.from({ length: Math.ceil(filtered.length / 8) }, (_, i) => (
             <button key={i} aria-pressed={i === index} onClick={() => jump(i)}>
               {i + 1}
             </button>

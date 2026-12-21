@@ -7,7 +7,6 @@ import {
   Pencil,
   Search,
   Trash2,
-  X,
 } from "lucide-react";
 import {
   PasswordInput,
@@ -251,15 +250,6 @@ export function Team({
                   ? "Edit staff"
                   : "Add staff"}
             </h2>
-            <button
-              type="button"
-              disabled={busy}
-              className="square"
-              aria-label="Close"
-              onClick={close}
-            >
-              <X />
-            </button>
           </div>
           {reset && selected ? key ? <div className="resetKey">
             <p>Share this one-time key privately with <strong>{selected.name}</strong> after confirming their identity. It expires in 30 minutes and cannot be viewed again after closing.</p>

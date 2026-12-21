@@ -107,7 +107,7 @@ export function Shop(props: {
               <SlidersHorizontal size={16} /> Filters {count > 0 && "(" + count + ")"}{" "}
               <ChevronDown size={16} />
             </button>
-            <button
+            {(count>0 || !!query) && <button
               className="plain"
               onClick={() => {
                 setCategories([]);
@@ -119,7 +119,7 @@ export function Shop(props: {
               }}
             >
               Clear all
-            </button>
+            </button>}
           </div>
           <input
             type="search"
