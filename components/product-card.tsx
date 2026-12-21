@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { LoginPrompt, Stepper } from "./store-controls";
-import { ShoppingBag } from "lucide-react";
+import { Heart, ShoppingBag } from "lucide-react";
 import { useShopping } from "./shopping-provider";
 import { money } from "../lib/bag";
 export { money };
@@ -98,7 +98,7 @@ export function ListButton({ product }: { product: Product }) {
       aria-label={product.name + " in favourites"}
       onClick={toggle}
     >
-      <img src="/icons/Heart.svg" alt="" />
+      {active ? <Heart size={18} fill="currentColor" aria-hidden="true" /> : <img src="/icons/Heart.svg" alt="" />}
     </button>
   );
 }
