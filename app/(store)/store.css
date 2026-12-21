@@ -147,7 +147,7 @@
   max-width: 465px;
   margin-bottom: 14px;
 }
-.store .banner .button {
+.store .button.customDesign {
   background: #b88736;
 }
 .store .pieceBadge {
@@ -367,6 +367,9 @@
 }
 .specs dd {
   margin: 0;
+}
+.detail .customDesign {
+  margin-top: 16px;
 }
 .buyRow {
   display: flex;
@@ -1500,29 +1503,22 @@ html:has(.store dialog[open]) {
 .store .piece {
   container-type:inline-size;
   display:flex;flex-direction:column;
-  border:1px solid #e6d9c5;border-radius:16px;
-  background:white;box-shadow:0 3px 12px #44301406;
-  transition:border-color .2s,box-shadow .2s;
-}
-.store .piece:is(:hover,:focus-within) {
-  border-color:#cba96c;box-shadow:0 6px 20px #44301412;
+  padding:1px;
 }
 .pieceLink {display:block;flex:1}
 .pieceLink:hover {text-decoration:none}
-.pieceLink .product-image {border-radius:15px 15px 0 0;margin-bottom:14px}
-.pieceLink small,.pieceLink h3 {margin-inline:14px}
+.pieceLink .product-image {border-radius:15px;margin-bottom:14px}
 .pieceLink h3 {margin-bottom:10px}
 .pieceFooter {
   display:flex;align-items:center;justify-content:space-between;
-  padding:0 14px 15px;gap:10px;overflow-wrap:anywhere;
+  padding-bottom:15px;gap:10px;overflow-wrap:anywhere;
 }
 .pieceFooter .button {
   flex:none;min-height:40px;padding:0 10px;gap:6px;font-size:12px;
 }
 .pieceFooter .button:disabled {cursor:default}
 @container (max-width:260px) {
-  .pieceFooter {flex-direction:column;align-items:stretch;padding:0 10px 10px}
-  .pieceLink small,.pieceLink h3 {margin-inline:10px}
+  .pieceFooter {flex-direction:column;align-items:stretch;padding-bottom:10px}
   .pieceFooter .button {padding:0 4px;gap:5px}
 }
 
@@ -1550,3 +1546,12 @@ html:has(.store dialog[open]) {
 .track li.reviewStep:not(.done) b {color:#934318;background:#fff5e4;border-color:#c5893c}
 .track li.reviewStep p {color:#934318;font-weight:600}
 @media print {.store .proofNotice {display:none}}
+.storeDrawer .drawerInbox { display:flex; align-items:center; gap:10px; }
+.storeActions summary i { position:relative; overflow:visible; }
+.storeActions summary .profileUnread {
+  position:absolute; top:-9px; right:-7px; min-width:17px; height:17px;
+  padding:0 4px; border-radius:20px; background:#be892f; color:white;
+  font:700 10px/1 "Inter Variable",sans-serif; box-shadow:0 0 0 1.5px white;
+}
+.store :is(.heart, .buyRow button, .stepper button, .cartLine button, .button, .sandBtn):disabled {cursor:default}
+.store .heart[aria-pressed=true]:disabled {opacity:1}

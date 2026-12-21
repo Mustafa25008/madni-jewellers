@@ -1,4 +1,5 @@
 "use client";
+import {ChatBadge,useChatUnread} from "./chat-badge";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import {
@@ -19,7 +20,7 @@ import { useShopping } from "./shopping-provider";
 import { logout } from "../app/actions";
 import { SubmitButton } from "./submission";
 
-export function StoreMenu({ children }: { children: React.ReactNode }) {
+export function StoreMenu({ children, signedIn }: { signedIn:boolean; children: React.ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
   return (
     <>
@@ -46,13 +47,23 @@ export function StoreMenu({ children }: { children: React.ReactNode }) {
           {children}
           <Link href="/catalog#search">Search</Link>
           <Link href="/orders">My Orders</Link>
-          <Link href="/inquiries">My Inquiries</Link>
+          <Link className="drawerInbox" href="/inquiries">My Inquiries{signedIn&&<ChatBadge/>}</Link>
           <Link href="/custom">Custom design</Link>
           <Link href="/#gold-rate">Gold rate</Link>
         </div>
       </dialog>
     </>
   );
+}
+function AccountSummary({name,avatar,initials}:{name:string;avatar?:string;initials?:string}){
+  const unread=useChatUnread();
+  return <summary aria-label={"Account for "+name+(unread?", "+unread+" unread messages":"")}>
+    <i>{avatar?<img className="userPhoto" src={"/api/avatar?v="+avatar} alt=""/>:initials}
+      {unread>0&&<b className="profileUnread" aria-hidden="true">{unread>99?"99+":unread}</b>}
+    </i>
+    <span>{name.split(" ")[0]}</span>
+    <ChevronDown size={14}/>
+  </summary>;
 }
 export function StoreControls({ name, avatar }: { name?: string; avatar?:string }) {
   const { cart, favourites: saved } = useShopping();
@@ -109,14 +120,10 @@ export function StoreControls({ name, avatar }: { name?: string; avatar?:string 
             if ((event.target as Element).closest("a")) event.currentTarget.open = false;
           }}
         >
-          <summary aria-label={"Account for " + name}>
-            <i>{avatar?<img className="userPhoto" src={"/api/avatar?v="+avatar} alt=""/>:initials}</i>
-            <span>{name.split(" ")[0]}</span>
-            <ChevronDown size={14} />
-          </summary>
+          <AccountSummary name={name} avatar={avatar} initials={initials}/>
           <div className="panel">
             <Link href="/orders"><Package aria-hidden="true" />My Orders</Link>
-            <Link href="/inquiries"><MessageSquare aria-hidden="true" />My Inquiries</Link>
+            <Link href="/inquiries"><MessageSquare aria-hidden="true" />My Inquiries<ChatBadge/></Link>
             <Link href="/catalog?saved=1"><Heart aria-hidden="true" />Favourites</Link>
             <Link href="/orders?view=profile"><UserRound aria-hidden="true" />Profile</Link>
             <form action={logout}>

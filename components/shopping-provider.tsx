@@ -6,6 +6,7 @@ import {
   useContext,
   useEffect,
   useRef,
+  useMemo,
   useState,
   type ReactNode,
 } from "react";
@@ -21,6 +22,7 @@ type Store = Lists & {
   account: boolean;
   ready: boolean;
   busy: boolean;
+  isPending: (kind: Edit["kind"], slug:string) => boolean;
   change: (edit: Edit) => Promise<boolean>;
   refresh: () => void;
 };
@@ -47,6 +49,28 @@ function updateGuest(edit: Edit) {
     localStorage.setItem("saved", JSON.stringify(saved));
   }
 }
+function touches(edit: Edit, kind: Edit["kind"], slug: string) {
+  return edit.kind === kind && (edit.kind === "cart"
+    ? edit.cart.some(item => item.slug === slug)
+    : edit.item.slug === slug);
+}
+
+// Reapply outstanding edits over the latest confirmed server snapshot.
+function applyEdit(lists: Lists, edit: Edit): Lists {
+  if (edit.kind === "favourite") {
+    const saved = new Set(lists.favourites);
+    if (edit.active) saved.add(edit.item.slug);
+    else saved.delete(edit.item.slug);
+    return { ...lists, favourites: [...saved] };
+  }
+  const cart = new Map(lists.cart.map(item => [item.slug, item]));
+  for (const item of edit.cart) {
+    if (item.quantity === 0) cart.delete(item.slug);
+    else cart.set(item.slug, item);
+  }
+  return { ...lists, cart: [...cart.values()] };
+}
+
 function lines(cart: Product[]) {
   return cart.map((p) => ({ slug: p.slug, quantity: p.quantity ?? 1 }));
 }
@@ -55,25 +79,26 @@ export function ShoppingProvider({ session, children }: { session: string; child
   const account = session !== "guest";
   const [lists, setLists] = useState<Lists>({ cart: [], favourites: [] });
   const [ready, setReady] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState<Edit[]>([]);
+  const visible = useMemo(() => pending.reduce(applyEdit, lists), [pending, lists]);
+  const isPending = (kind: Edit["kind"], slug: string) => pending.some(edit => touches(edit, kind, slug));
+  const busy = pending.length > 0;
   const [error, report] = useState("");
-  const pending = useRef(false);
-  const sequence = useRef(0);
+  const locked = useRef(new Set<Edit>());
+  const tail = useRef(Promise.resolve());
+  const expired = useRef(false);
+  const queuedRead = useRef(false);
   const channel = useRef<BroadcastChannel | null>(null);
   const router = useRouter();
   const path = usePathname();
 
-  const run = useCallback(
+  const persist = useCallback(
     async (edit?: Edit) => {
-      if (pending.current) return false;
-      const request = ++sequence.current;
+      if (expired.current) return false;
       const guest = account && !edit ? guestLists() : { cart: [], favourites: [] };
       const merging = account && !edit && !!(guest.cart.length || guest.favourites.length);
       const writing = !!edit || merging;
-      if (writing) {
-        pending.current = true;
-        setBusy(true);
-      }
+
       try {
         if (!account) {
           if (edit) updateGuest(edit);
@@ -87,8 +112,10 @@ export function ShoppingProvider({ session, children }: { session: string; child
                 ? { kind: "favourite", slug: edit.item.slug, active: edit.active }
                 : undefined;
           const result = await syncShopping(session, change);
-          if (request !== sequence.current) return false;
+
           if (result.status === 401) {
+            expired.current = true;
+            setPending([]);
             setLists({ cart: [], favourites: [] });
             setReady(false);
             report("Your session changed. Please sign in again.");
@@ -109,27 +136,46 @@ export function ShoppingProvider({ session, children }: { session: string; child
         if(edit?.kind==="cart")toast(edit.cart[0]?.quantity===0?"Removed from cart.":edit.notice??"Cart updated.");
         return true;
       } catch {
-        if (edit && request === sequence.current) toast("Could not save your shopping changes.",true);
-        if (request === sequence.current)
-          report(
-            merging
-              ? "Your guest items are still on this device. Retry to sync them."
-              : "Could not sync your cart and favourites. Please retry.",
-          );
-        return false;
-      } finally {
-        if (writing) {
-          pending.current = false;
-          setBusy(false);
+        if (edit) {
+          const label = edit.kind === "favourite" ? edit.item.name : edit.cart[0]?.name;
+          toast("Could not save " + (label || "your changes") + ". Please try again.", true);
+        } else {
+          report(merging
+            ? "Your guest items are still on this device. Retry to sync them."
+            : "Could not sync your cart and favourites. Please retry.");
         }
+        return false;
       }
     },
     [account, session, router],
   );
 
+  // Each write returns the entire cart and favourites. Keep responses ordered
+  // while rendering unrelated product changes immediately.
+  const change = useCallback((edit: Edit) => {
+    const products = edit.kind === "cart" ? edit.cart : [edit.item];
+    if (!ready || products.some(p => [...locked.current].some(e => touches(e, edit.kind, p.slug)))) {
+      return Promise.resolve(false);
+    }
+    if (!account) return persist(edit);
+    locked.current.add(edit);
+    setPending(previous => [...previous, edit]);
+    const task = tail.current.then(() => persist(edit)).finally(() => {
+      locked.current.delete(edit);
+      setPending(previous => previous.filter(item => item !== edit));
+    });
+    tail.current = task.then(() => {}, () => {});
+    return task;
+  }, [account, persist, ready]);
+
   const refresh = useCallback(() => {
-    void run();
-  }, [run]);
+    if (queuedRead.current) return;
+    queuedRead.current = true;
+    tail.current = tail.current.then(async () => {
+      queuedRead.current = false;
+      await persist();
+    });
+  }, [persist]);
   useEffect(() => {
     if ("BroadcastChannel" in window) {
       const bus = new BroadcastChannel("mj-store");
@@ -165,7 +211,7 @@ export function ShoppingProvider({ session, children }: { session: string; child
   }, [refresh, path]);
 
   return (
-    <ShoppingContext.Provider value={{ ...lists, account, ready, busy, change: run, refresh }}>
+    <ShoppingContext.Provider value={{ ...visible, account, ready, busy, isPending, change, refresh }}>
       {error && (
         <div role="alert" className="container">
           {error}{" "}

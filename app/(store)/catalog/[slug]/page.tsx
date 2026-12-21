@@ -70,10 +70,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             </p>
           )}
           <Purchase signedIn={!!user} product={product} />
-          <div className="trust">
-            Insured delivery{" "}
-            {product.allowCod && " · COD available"}
-          </div>
+          {product.allowCod && <div className="trust">COD available</div>}
         </div>
       </article>
       <PieceInfo item={product} />

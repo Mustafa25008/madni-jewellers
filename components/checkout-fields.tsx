@@ -128,7 +128,7 @@ export function CheckoutFields({ quote,
                   />
                   {i ? <MapPin /> : <Truck />}
                   <span>
-                    {i ? "Pick up from showroom" : "Insured home delivery"}
+                    {i ? "Pick up from showroom" : "Home delivery"}
                     <em>{i ? "Sarafa Bazaar, Lahore" : "Across Pakistan"} · Free</em>
                   </span>
                 </label>

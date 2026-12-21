@@ -1,4 +1,5 @@
-import {Inbox,InquiryPage,replies} from "../../../components/inquiries";
+import {Chat} from "../../../components/chat";
+import {InquiryPage,replies} from "../../../components/inquiries";
 import { ProofInput } from "../../../components/proof-input";
 
 import { SubmitButton } from "../../../components/submission";
@@ -35,17 +36,17 @@ export default async function AccountPage({
   const query = await searchParams;
   const signup = section === "signup";
   const login = section === "login";
-  const next=/^(checkout|inquiries|custom(\?product=[a-z0-9-]+)?|contact(\?order=MJ-[A-F0-9]{8})?)$/.test(query.next)?query.next:"orders";
+  const next=/^(checkout|inquiries(\?order=MJ-[A-F0-9]{8})?|custom(\?product=[a-z0-9-]+)?|contact(\?order=MJ-[A-F0-9]{8})?)$/.test(query.next)?query.next:"orders";
   const token = (await cookies()).get("mj-session")?.value;
-  const contactPath=/^MJ-[A-F0-9]{8}$/.test(query.order)?"contact?order="+query.order:"contact";
-  if(section==="custom"&&(query.contact||query.order))redirect("/"+contactPath);
-  if(!token&&section==="contact")redirect("/login?next="+encodeURIComponent(contactPath));
+  const chatPath=/^MJ-[A-F0-9]{8}$/.test(query.order)?"inquiries?order="+query.order:"inquiries";
+  if(section==="contact"||section==="custom"&&(query.contact||query.order))redirect("/"+chatPath);
+  if(!token&&section==="inquiries")redirect("/login?next="+encodeURIComponent(chatPath));
   if(!token&&section==="custom"&&query.product&&/^[a-z0-9-]+$/.test(query.product))redirect("/login?next="+encodeURIComponent("custom?product="+query.product));
   if (!token && !signup && !login) redirect(`/login?next=${section}`);
 
   if (signup || login) return <AuthPage signup={signup} next={next} error={query.error} />;
-  if(section==="inquiries")return <Inbox rows={await replies(token,true)}/>;
-  if(section==="custom"||section==="contact")return <InquiryPage query={query} token={token} support={section==="contact"}/>;
+  if(section==="inquiries")return <section className="container storePage chatPage"><h1>My Inquiries</h1><Chat key={chatPath} order={chatPath.includes("?")?query.order:undefined}/></section>;
+  if(section==="custom")return <InquiryPage query={query}/>;
   const user = await shopper();
   if (section === "orders") {
     if (query.view && query.view !== "profile") redirect("/orders");
@@ -121,7 +122,7 @@ export default async function AccountPage({
     );
   }
   const offer=query.quote?(await replies(token))?.find(q=>q._id===query.quote&&q.total):undefined;
-  if(query.quote&&!offer)redirect("/inquiries");
+  if(query.quote&&(!offer||query.version&&query.version!==offer.sentAt))redirect("/inquiries");
   const paymentResponse =
     section === "checkout" ? await backendGet("/api/account/receiving", undefined, token) : null;
   if (paymentResponse?.status === 401) redirect("/login?next=checkout");
@@ -143,6 +144,7 @@ export default async function AccountPage({
         </p>
       )}
       <input type="hidden" name="action" value={section === "checkout" ? "orders" : "inquiries"} />
+      {offer&&<input type="hidden" name="version" value={offer.sentAt}/>}
       <CheckoutFields user={user} accounts={accounts} quote={offer?[{name:offer.name!,slug:"custom-"+offer._id,price:offer.total,quantity:1,imageUrl:offer.imageUrl||(offer.hasImage?"/api/inquiries/"+offer._id:undefined),material:offer.purity+" Gold · "+offer.weight+" g"}]:undefined}/>
     </form>
   );

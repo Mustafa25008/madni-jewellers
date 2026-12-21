@@ -1,6 +1,6 @@
 import "server-only";
 
-export async function backendGet(path: `/api/${string}`, body?: object, session?: string) {
+export async function backendGet(path: `/api/${string}`, body?: object, session?: string, stream?:AbortSignal) {
   const backendUrl = process.env.BACKEND_URL;
   const accessKey = process.env.BACKEND_ACCESS_KEY;
   if (!backendUrl || !accessKey || !/^[a-f0-9]{64}$/.test(accessKey)) return null;
@@ -34,7 +34,7 @@ export async function backendGet(path: `/api/${string}`, body?: object, session?
         ? { next: { revalidate: 45, tags: ["catalog"] } }
         : { cache: "no-store" as const }),
       redirect: "error",
-      signal: AbortSignal.timeout(
+      signal: stream ?? AbortSignal.timeout(
         path === "/api/account/staff/product-action" ||
           path === "/api/account/staff/product" ||
           path === "/api/account/staff/image" ||

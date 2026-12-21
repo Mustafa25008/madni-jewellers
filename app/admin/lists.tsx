@@ -1,4 +1,4 @@
-import {InquiryCard} from "./inquiry-card";
+
 import Link from "next/link";
 import { useExclusiveTransition } from "../../components/submission";
 import { useState, useRef, useEffect, startTransition } from "react";
@@ -350,15 +350,7 @@ export function Lists({
   const sum = (list: Data["orders"]) =>
     money(list.reduce((n, o) => n + o.total, 0));
   const pending = d.orders.filter((o) => payment(o) === "Pending verification");
-  if (tab === "inquiries")
-    return (
-      <>
-        {!d.inquiries.length && (
-          <section className="box">No inquiries yet.</section>
-        )}
-        {d.inquiries.map(q=><InquiryCard key={q._id} q={q} rate={d.rate?.value}/>)}
-      </>
-    );
+
   return (
     <>
       <form

@@ -38,6 +38,7 @@ async function AdminContent({ params }: { params: Params }) {
   if (response?.status === 404 || response?.status === 400) notFound();
   if (!response?.ok || (extra !== undefined && !extra?.ok)) throw Error("Admin data unavailable");
   const data = await response.json();
+  if(detail&&params.order.startsWith("MJ-")&&data.orders[0])params={...params,order:data.orders[0]._id};
   if (extra) data[tab === "staff" ? "team" : "receiving"] = await extra.json();
   return <Panel key={detail ? randomUUID() : JSON.stringify(params)} requestId={randomUUID()} data={data} params={params} page={page} />;
 }

@@ -26,11 +26,11 @@ function CartAction({ inCart, disabled, onAdd }: {
 }
 
 function QuickCart({ product }: { product: Product }) {
-  const { cart, ready, busy, change } = useShopping();
+  const { cart, ready, isPending, change } = useShopping();
   return (
     <CartAction
       inCart={cart.some(item => item.slug === product.slug)}
-      disabled={!ready || busy}
+      disabled={!ready || isPending("cart", product.slug)}
       onAdd={() => void change({
         kind: "cart", cart: [{ ...product, quantity: 1 }], notice: "Added to cart.",
       })}
@@ -43,7 +43,8 @@ export function Purchase({ product, signedIn }: { product: Product; signedIn: bo
   const router = useRouter();
   const [opening, navigate] = useTransition();
   const [draft, setDraft] = useState(1);
-  const { cart, ready, busy, change } = useShopping();
+  const { cart, ready, isPending, change } = useShopping();
+  const busy = isPending("cart", product.slug);
   const cartQuantity = cart.find((i) => i.slug === product.slug)?.quantity ?? 0;
   async function saveQuantity(quantity: number) {
     const ok = await change({ kind: "cart", notice: cartQuantity?"Quantity updated.":"Added to cart.", cart: [{ ...product, quantity }] });
@@ -73,7 +74,7 @@ export function Purchase({ product, signedIn }: { product: Product; signedIn: bo
       >
         {opening ? "Opening checkout…" : "Buy Now"}
       </button>
-      <Link className="button outline wide" href={"/custom?product="+product.slug}>Customise this design</Link>
+      <Link className="button customDesign wide" href={"/custom?product="+product.slug}>Customise this design</Link>
       {prompt && <LoginPrompt close={() => setPrompt(false)} />}
       {!signedIn && (
         <p className="guestNote">
@@ -85,14 +86,14 @@ export function Purchase({ product, signedIn }: { product: Product; signedIn: bo
 }
 
 export function ListButton({ product }: { product: Product }) {
-  const { favourites, ready, busy, change } = useShopping();
+  const { favourites, ready, isPending, change } = useShopping();
   const active = favourites.includes(product.slug);
   function toggle() {
     void change({ kind: "favourite", item: product, active: !active });
   }
   return (
     <button
-      disabled={!ready || busy}
+      disabled={!ready || isPending("favourite", product.slug)}
       className="heart"
       aria-pressed={active}
       aria-label={product.name + " in favourites"}

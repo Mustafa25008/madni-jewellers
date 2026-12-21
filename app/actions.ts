@@ -63,7 +63,7 @@ export async function submitAccount(form: FormData) {
   }
   const jar = await cookies();
   const destination = action === "orders" ? "checkout" : action === "inquiries" ? (form.get("kind")==="Support"?"contact":"custom") : action;
-  const target=String(form.get("next"));const next=/^(checkout|inquiries|custom(\?product=[a-z0-9-]+)?|contact(\?order=MJ-[A-F0-9]{8})?)$/.test(target)?target:"orders";
+  const target=String(form.get("next"));const next=/^(checkout|inquiries(\?order=MJ-[A-F0-9]{8})?|custom(\?product=[a-z0-9-]+)?|contact(\?order=MJ-[A-F0-9]{8})?)$/.test(target)?target:"orders";
   if (action === "signup" && form.get("confirm") !== form.get("password"))
     return finish("/signup?error=match&next=" + next,"signupFailed");
   const proof = form.get("proof");
@@ -140,11 +140,4 @@ export async function orderRequest(input: {
     revalidatePath("/orders");
   }
   return result?.status ?? 503;
-}
-
-export async function replyInquiry(form:FormData){
- const token=(await cookies()).get("mj-session")?.value;
- if(!token)redirect("/admin");
- const res=await backendGet("/api/account/inquiries/reply",{...Object.fromEntries(form),rate:Number(form.get("rate")),charges:Number(form.get("charges")),extras:Number(form.get("extras"))},token);
- return finish("/admin?tab=inquiries",res?.ok?"reply":"failed");
 }

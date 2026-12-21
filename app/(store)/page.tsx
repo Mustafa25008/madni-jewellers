@@ -13,7 +13,7 @@ const benefits = [
   ],
   ["Card", "Transparent Pricing", "Price shown as gold value + making charges, based on today’s rate."],
   ["Lock1", "Flexible payments", "Choose from available payment methods at checkout."],
-  ["Truck1", "Insured Delivery", "Fully insured doorstep delivery across Pakistan."],
+  ["Truck1", "Nationwide Delivery", "Doorstep delivery across Pakistan."],
 ];
 
 export default async function Home() {
@@ -33,8 +33,8 @@ export default async function Home() {
           <small>Handcrafted gold &amp; diamond jewellery</small>
           <h1>Timeless jewellery <br />for life’s most <br />precious moments</h1>
           <p>
-            Discover certified gold, diamond and bridal collections with transparent pricing, insured
-            delivery and flexible payment options.
+            Discover certified gold, diamond and bridal collections with transparent pricing
+            and flexible payment options.
           </p>
           <div className="actions">
             <Link className="button" href="/catalog">
@@ -48,10 +48,6 @@ export default async function Home() {
             <span>
               <Icon name="Shield" />
               Certified purity
-            </span>
-            <span>
-              <Icon name="Truck" />
-              Insured delivery
             </span>
             <span>
               <Icon name="Lock" />
@@ -118,7 +114,7 @@ export default async function Home() {
               Share your design idea and our master craftsmen will quote and create it for you. Bridal
               sets, custom rings and more.
             </p>
-            <Link className="button" href="/custom">
+            <Link className="button customDesign" href="/custom">
               Request a Custom Design
             </Link>
           </div>

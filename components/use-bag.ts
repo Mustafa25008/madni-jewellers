@@ -4,7 +4,7 @@ import { isProduct, type Product } from "../lib/catalog";
 import { useShopping } from "./shopping-provider";
 
 export function useBag() {
-  const { cart, account, ready, busy, change, revision } = useShopping();
+  const { cart, account, ready, busy, isPending, change, revision } = useShopping();
   const [available, set] = useState<Product[]>([]);
   const [status, message] = useState("Checking your bag…");
   useEffect(() => {
@@ -34,9 +34,13 @@ export function useBag() {
     };
   }, [cart, account, ready]);
   return {
-    items: account ? cart : available,
+    items: account ? cart : available.flatMap(product => {
+      const line = cart.find(item => item.slug === product.slug);
+      return line ? [{ ...product, quantity: line.quantity }] : [];
+    }),
     message: !ready ? "Checking your bag…" : account ? "" : status,
     busy,
+    isPending,
     change,
     revision,
   };

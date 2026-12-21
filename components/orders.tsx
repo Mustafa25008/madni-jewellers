@@ -210,7 +210,7 @@ export function OrderView({
           {pay}
           <div className="panel">
             <h2>Delivery method</h2>
-            {o.delivery === "Pickup" ? "Showroom pickup" : "Insured home delivery"}
+            {o.delivery === "Pickup" ? "Showroom pickup" : "Home delivery"}
             <p>Track updates in My Orders.</p>
           </div>
         </div>
@@ -288,7 +288,7 @@ export function OrderView({
           {pay}
           <div className="panel help">
             <h2>Need help?</h2>
-            <Link className="sandBtn wide" href={"/contact?order=" + o.orderNumber}>
+            <Link className="sandBtn wide" href={"/inquiries?order=" + o.orderNumber}>
               Contact Support
             </Link>
           </div>

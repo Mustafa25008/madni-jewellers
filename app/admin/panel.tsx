@@ -1,5 +1,6 @@
 "use client";
 import { AdminNavigation, Brand } from "./navigation";
+import {ChatBadge} from "../../components/chat-badge";
 import Link from "next/link";
 import {
   Bell,
@@ -26,6 +27,7 @@ import { Skeleton } from "../../components/loading";
 
 const loading = () => <Skeleton />;
 const Dashboard = dynamic(() => import("./overview").then(m => m.Dashboard), { loading });
+const Chat=dynamic(()=>import("../../components/chat").then(m=>m.Chat),{loading});
 const Lists = dynamic(() => import("./lists").then(m => m.Lists), { loading });
 const Receiving = dynamic(() => import("./receiving").then(m => m.Receiving), { loading });
 const Team = dynamic(() => import("./team").then(m => m.Team), { loading });
@@ -68,7 +70,7 @@ const sections = [
     "inquiries",
     "Inquiries",
     MessageSquare,
-    "Review customer messages and custom design requests.",
+    "",
   ],
   ["staff", "Staff", Users, "Shop team and panel access."],
   [
@@ -164,7 +166,7 @@ export function Panel({
               href={"/admin?tab=" + key}
             >
               <Icon />
-              {title}
+              {title}{key==="inquiries"&&<ChatBadge/>}
             </Link>
           ))}
         </nav>
@@ -290,7 +292,7 @@ export function Panel({
             page={page}
             products={data.products}
           />
-        ) : tab === "staff" ? (
+        ) : tab==="inquiries"?(<Chat staff rate={data.rate?.value} customer={/^[a-f0-9]{64}$/.test(params.thread)?params.thread:""}/>): tab === "staff" ? (
           <Team transition={listTransition}
             data={data.team}
             adding={adding}

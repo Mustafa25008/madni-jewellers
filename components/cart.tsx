@@ -9,7 +9,7 @@ import { Totals } from "./store-summary";
 import { LoginPrompt, Stepper } from "./store-controls";
 
 export function Cart({ signedIn }: { signedIn: boolean }) {
-  const { items, change: save, message, busy } = useBag();
+  const { items, change: save, message, busy, isPending } = useBag();
   const [prompt, set] = useState(false);
   function change(slug: string, quantity: number) {
     const item = items.find((i) => i.slug === slug);
@@ -42,7 +42,7 @@ export function Cart({ signedIn }: { signedIn: boolean }) {
                   <p>{[item.material, item.sku].filter(Boolean).join(" · ")}</p>
                 </Link>
                 <Stepper
-                  disabled={busy}
+                  disabled={isPending("cart", item.slug)}
                   quantity={item.quantity ?? 1}
                   set={(n) => change(item.slug, n)}
                 />
@@ -51,7 +51,7 @@ export function Cart({ signedIn }: { signedIn: boolean }) {
                 </strong>
                 <button
                   className="plain"
-                  disabled={busy}
+                  disabled={isPending("cart", item.slug)}
                   aria-label={"Remove " + item.name}
                   onClick={() => change(item.slug, 0)}
                 >
@@ -87,7 +87,7 @@ export function Cart({ signedIn }: { signedIn: boolean }) {
             </Link>
             <p className="secure">
               <LockKeyhole size={15} />
-              Secure checkout · Insured delivery
+              Secure checkout
             </p>
           </div>
         </div>

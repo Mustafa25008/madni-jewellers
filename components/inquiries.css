@@ -1,17 +1,14 @@
 .store .studio{max-width:1060px}
-.studioLayout,.studioReply{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:24px;align-items:start;margin:24px 0}
-.studioLayout .panel,.studioReply>div{display:grid;gap:18px;margin:0;min-width:0;overflow-wrap:anywhere}
+.studioLayout{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:24px;align-items:start;margin:24px 0}
+.studioLayout .panel{display:grid;gap:18px;margin:0;min-width:0;overflow-wrap:anywhere}
 .studioLayout aside{border-top:3px solid #bd903d}
-.studioLayout small,.studioReply small{color:#875f1e;letter-spacing:.13em;text-transform:uppercase;font-weight:600}
+.studioLayout small{color:#875f1e;letter-spacing:.13em;text-transform:uppercase;font-weight:600}
 .studioPiece{display:grid;grid-template-columns:76px 1fr;gap:16px;align-items:center;border-bottom:1px solid #ebdfcb;padding-bottom:16px}
 .studioPiece>div:first-child{aspect-ratio:1;overflow:hidden;border-radius:12px}
 .studioLayout .studioUpload{background:#fcf9f3;border:1px dashed #bd903d;padding:18px;border-radius:12px;min-width:0}
 .studioUpload span{font-size:.85rem;color:#756856}
 .studioLayout input,.studioLayout select{width:100%;min-width:0}
 .studioLayout label,.studioLayout .duo{min-width:0}
-.studioReply{grid-template-columns:1fr auto;align-items:center}
-.studioReply .shopReply{border-left:3px solid #bd903d;padding:12px 16px;background:#faf6ed;border-radius:0 10px 10px 0}
-.studioReply p{white-space:pre-wrap}
-@media(max-width:720px){.studioLayout,.studioReply,.studioLayout .duo{grid-template-columns:minmax(0,1fr);gap:16px}}
+@media(max-width:720px){.studioLayout,.studioLayout .duo{grid-template-columns:minmax(0,1fr);gap:16px}}
 .store .studio.studioSingle{max-width:720px;margin-inline:auto}
 .studioSingle .studioLayout{grid-template-columns:minmax(0,1fr)}

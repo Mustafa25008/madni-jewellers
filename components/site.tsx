@@ -24,7 +24,7 @@ export async function Header() {
   return (
     <header>
       <div className="container navbar">
-        <StoreMenu>{links}</StoreMenu>
+        <StoreMenu signedIn={!!user}>{links}</StoreMenu>
         <Logo />
         {links}
         <StoreControls avatar={user?.avatar} name={user?.name} />
@@ -57,7 +57,7 @@ export function Footer() {
             <Link href="/#benefits">Shipping &amp; Delivery</Link>
             <Link href="/#gold-rate">Gold Rate</Link>
             <Link href="/custom">Custom Orders</Link>
-            <Link href="/contact">Contact Us</Link>
+            <Link href="/inquiries">Contact Us</Link>
             <Link href="/catalog?saved=1">Favourites</Link>
           </div>
           <div>

@@ -1,8 +1,0 @@
-.box.inquiryCard{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:24px;overflow-wrap:anywhere;align-items:start}
-.inquiryCard small{color:#865b19;letter-spacing:.08em;text-transform:uppercase}
-.inquiryCard img{height:92px;width:92px;object-fit:cover;border-radius:12px;margin:8px 8px 0 0}
-.inquiryCard form,.inquiryCard label,.inquiryCard .quoteInputs{display:grid;gap:12px;min-width:0}
-.inquiryCard .quoteInputs{grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr))}
-.inquiryCard input,.inquiryCard textarea{width:100%;min-width:0}
-.inquiryCard .quoteTotal{display:flex;justify-content:space-between;flex-wrap:wrap;background:#faf6ed;border-radius:10px;padding:12px}
-@media(max-width:850px){.box.inquiryCard{grid-template-columns:minmax(0,1fr)}}

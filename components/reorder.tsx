@@ -24,7 +24,7 @@ export function OrderRefresh() {
 }
 
 export function Reorder({ items }: { items: Product[] }) {
-  const { change, ready, busy: saving } = useShopping();
+  const { change, ready, isPending } = useShopping();
   const router = useRouter();
   const [busy, set] = useState(false),
     [error, warn] = useState(false);
@@ -50,7 +50,7 @@ export function Reorder({ items }: { items: Product[] }) {
   }
   return (
     <>
-      <button disabled={busy || saving || !ready} onClick={add} className="sandBtn">
+      <button disabled={busy || items.some(item => isPending("cart", item.slug)) || !ready} onClick={add} className="sandBtn">
         {busy ? "Checking…" : "Reorder"}
       </button>
       {error && <p role="alert">Some pieces are unavailable. Please check the shop.</p>}
