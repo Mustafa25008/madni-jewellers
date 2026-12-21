@@ -854,6 +854,15 @@ html:has(.store dialog[open]) {
 .orderView .row {
   align-items: center;
 }
+.orderView > .row,.orderTools {flex-wrap:wrap}
+.orderTools {display:flex;align-items:center;gap:10px}
+.orderView .orderTools .cancelOrder {color:#a23224;border-color:#e4bdb5;background:white}
+.orderView .orderTools .cancelOrder:hover {background:#fff1ec}
+@media(max-width:600px) {
+  .orderTools {width:100%}
+  .orderTools > * {flex:1 1 140px}
+  .orderView .orderTools .button {width:100%;min-height:44px;padding:8px}
+}
 .track {
   margin: 24px 0;
 }
@@ -1526,6 +1535,18 @@ html:has(.store dialog[open]) {
 .store .proofNotice > div {min-width:0}
 .store .proofNotice p {margin:5px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;color:#594337}
 .store .proofNotice a {display:inline-flex;align-items:center;gap:7px;color:var(--green);font-weight:600;margin-top:10px}
-.store #replace-proof {scroll-margin-top:110px;border:1px solid var(--line)}
-.store #replace-proof h2 {margin:0}
+.store #replace-proof {scroll-margin-top:110px}
+.store .proofArea:not(.replacement) .receipt-form {border:1px solid var(--line)}
+.store .proofArea.replacement {padding:0;overflow:hidden;text-align:left}
+.store .replacement .proofNotice {background:white;margin:0;border:0;border-bottom:1px solid #eccfc0;border-radius:0;padding:clamp(16px,2vw,24px)}
+.store .replacement .proofNotice strong {font-size:17px}
+.store .replacement .proofNotice a {border-bottom:1px solid currentColor;text-decoration:none}
+.store .replacement .receipt-form {margin:0;padding:clamp(16px,2vw,24px)}
+.store .replacement .receipt-form h2 {margin:0;font-size:20px}
+.store .replacement .receipt-form p {font-size:13px;color:var(--muted);line-height:1.55;margin:0}
+.store .replacement .receipt-form input {background:#fbfaf6;border:1px dashed #bca477;border-radius:10px;padding:12px}
+.store .replacement input::file-selector-button {background:#f1e5ce;color:var(--green);border:0;border-radius:6px;padding:9px 12px;margin-right:10px;cursor:pointer}
+.store .replacement [role=alert] {padding:0 18px;color:#903322}
+.track li.reviewStep:not(.done) b {color:#934318;background:#fff5e4;border-color:#c5893c}
+.track li.reviewStep p {color:#934318;font-weight:600}
 @media print {.store .proofNotice {display:none}}

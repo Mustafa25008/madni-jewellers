@@ -19,7 +19,7 @@ import { useExclusiveTransition, SubmitButton } from "../../components/submissio
 import { notifications, staffAction } from "./actions";
 import { useState, type FormEvent } from "react";
 import { logout } from "../actions";
-import { Data, numberOf, date } from "./shared";
+import { Data, numberOf, date, statusOptions } from "./shared";
 import dynamic from "next/dynamic";
 import { OrderRequests } from "../../components/order-requests";
 import { Skeleton } from "../../components/loading";
@@ -253,8 +253,8 @@ export function Panel({
             ) : order ? (
               <>
                 <button onClick={() => window.print()}>Print Invoice</button>
-                <OrderRequests order={order} staff header disabled={saving} />
-                {order.status !== "Cancelled" && (
+                {!order.paid && <OrderRequests order={order} staff header disabled={saving} />}
+                {(order.status !== "Cancelled" || statusOptions(order).length > 1) && (
                   <button disabled={saving || !orderDirty} form="order" className="primary">
                     {saving && orderDirty ? "Saving…" : "Save changes"}
                   </button>

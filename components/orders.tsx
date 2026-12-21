@@ -1,11 +1,11 @@
 import { Profile } from "./profile";
 import Link from "next/link";
-import { Check, CheckCircle, FileWarning, ArrowRight } from "lucide-react";
+import { Check, CheckCircle, FileWarning, ArrowRight, ExternalLink } from "lucide-react";
 import type { Product } from "../lib/catalog";
 import type { Shopper } from "../lib/shopper";
 import { money } from "../lib/bag";
 import { Summary, Steps } from "./store-summary";
-import { Invoice, Reorder } from "./reorder";
+import { Invoice, OrderRefresh, Reorder } from "./reorder";
 import { ProductImage } from "./product-image";
 import { OrderRequests, type OrderRequest } from "./order-requests";
 import { OrderConfirmation } from "./checkout-fields";
@@ -53,7 +53,7 @@ function payment(o: StoreOrder) {
             ? "Awaiting payment"
             : "Pay on delivery";
 }
-function ProofNotice({order, compact=false}:{order:StoreOrder;compact?:boolean}) {
+export function ProofNotice({order, compact=false}:{order:StoreOrder;compact?:boolean}) {
   if (!order.rejected || order.paid) return null;
   const canUpload = order.status !== "Cancelled" && order.method && order.method !== "COD";
   return <div className="proofNotice">
@@ -61,8 +61,11 @@ function ProofNotice({order, compact=false}:{order:StoreOrder;compact?:boolean})
     <div>
       <strong>Payment proof rejected</strong>
       <p>{order.rejectionReason || "We couldn’t verify this receipt. Contact the shop if you need help."}</p>
-      {canUpload && <Link href={(compact ? "/orders?order="+order.orderNumber : "")+"#replace-proof"}>
-        Upload a new receipt <ArrowRight size={16} aria-hidden="true"/>
+      {!compact && order.proofAt && <a href={"/api/proofs/"+order._id} target="_blank" rel="noreferrer">
+        View rejected receipt <ExternalLink size={15} aria-hidden="true"/>
+      </a>}
+      {compact && canUpload && <Link href={"/orders?order="+order.orderNumber+"#replace-proof"}>
+        Review receipt <ArrowRight size={16} aria-hidden="true"/>
       </Link>}
     </div>
   </div>;
@@ -95,6 +98,7 @@ export function Orders({
   );
   return (
     <section className="storePage container">
+      {view!=="profile" && <OrderRefresh/>}
       <div className="crumb">
         <Link href="/">Home</Link> › My Account › {view==="profile"?"Profile":"My Orders"}
       </div>
@@ -143,7 +147,7 @@ export function Orders({
                     <Link className="button outline" href={"/orders?order=" + o.orderNumber}>
                       View Details
                     </Link>
-                    {o.status !== "Cancelled" && <Reorder items={o.items} />}
+                    {o.status !== "Cancelled" && !o.items.some(p=>/^custom-[a-f0-9]{24}$/.test(p.slug)) && <Reorder items={o.items} />}
                   </div>
                 </div>
                 <ProofNotice order={o} compact/>
@@ -198,7 +202,6 @@ export function OrderView({
         <p>
           Your order {o.orderNumber} was placed on {date(o.createdAt)}.
         </p>
-        <ProofNotice order={o}/>
         {!o.rejected && !o.paid && o.method && o.method !== "COD" && (
           <p className="guestNote">{payment(o)} · The shop will verify your transfer.</p>
         )}
@@ -224,21 +227,24 @@ export function OrderView({
       </section>
     );
   const stages = ["Pending", "Processing", "Shipped", "Delivered"];
+  const transfer = !!o.method && o.method !== "COD";
+  const held = transfer && !o.paid;
   const progress = [
     { label: "Order placed", at: o.createdAt, done: true },
-    ...(o.method === "COD" && !o.paid
+    ...(!transfer
       ? []
-      : [{ label: "Payment verified", at: o.paidAt, done: o.paid }]),
+      : [{ label: o.paid ? "Payment verified" : "Payment review", at: o.paidAt, done: o.paid }]),
     ...stages
       .slice(1)
       .map((label, i) => ({
         label,
-        done: stages.indexOf(o.status) > i,
-        at: o.progress?.find((e) => e.event === label)?.at,
+        done: !held && stages.indexOf(o.status) > i,
+        at: held || stages.indexOf(o.status) <= i ? undefined : o.progress?.findLast(e => e.event === label)?.at,
       })),
   ];
   return (
     <section className="container storePage orderView">
+      <OrderRefresh/>
       <div className="crumb">
         <Link href="/">Home</Link> › <Link href="/orders">My Orders</Link> › {o.orderNumber}
       </div>
@@ -246,9 +252,11 @@ export function OrderView({
         <h1>
           Order {o.orderNumber} <Badge o={o} />
         </h1>
-        <Invoice />
+        <div className="orderTools">
+          <Invoice />
+          {o.status !== "Shipped" && <OrderRequests order={o} actionsOnly />}
+        </div>
       </div>
-      <ProofNotice order={o}/>
       <section className="panel track">
         <h2>Order progress</h2>
         {o.status === "Cancelled" ? (
@@ -256,16 +264,20 @@ export function OrderView({
         ) : (
           <ol>
             {progress.map((s) => (
-              <li key={s.label} className={s.done ? "done" : ""}>
-                <b>{s.done && <Check />}</b>
+              <li key={s.label} className={s.done ? "done" : s.label==="Payment review" ? "reviewStep" : ""}>
+                <b>{s.done ? <Check /> : s.label==="Payment review" && o.rejected ? "!" : null}</b>
                 {s.label}
-                <p>{s.at ? date(s.at) : s.done ? "Complete" : "Pending"}</p>
+                <p>{s.label==="Payment review" ? o.rejected ? "Receipt rejected" : o.proofAt ? "Under review" : "Awaiting receipt" :
+                  s.at ? date(s.at) : s.done ? "Complete" : "Pending"}</p>
               </li>
             ))}
           </ol>
         )}
+        {held && !["Pending","Cancelled"].includes(o.status) &&
+          <p>Recorded order status: {o.status}. Payment verification is still outstanding.</p>}
         {o.tracking && <p>Courier tracking number · {o.tracking}</p>}
       </section>
+      <OrderRequests order={o} />
       <div className="split">
         <div className="stack">
           <Summary items={o.items} total={o.total} title="Items" />
@@ -276,10 +288,9 @@ export function OrderView({
           {pay}
           <div className="panel help">
             <h2>Need help?</h2>
-            <OrderRequests order={o} />
-            {o.status !== "Shipped" && <Link className="sandBtn wide" href={"/custom?order=" + o.orderNumber}>
+            <Link className="sandBtn wide" href={"/contact?order=" + o.orderNumber}>
               Contact Support
-            </Link>}
+            </Link>
           </div>
         </div>
       </div>

@@ -1,3 +1,4 @@
+import {InquiryCard} from "./inquiry-card";
 import Link from "next/link";
 import { useExclusiveTransition } from "../../components/submission";
 import { useState, useRef, useEffect, startTransition } from "react";
@@ -10,6 +11,8 @@ import {
   money,
   numberOf,
   payment,
+  awaitingTransfer,
+  statusOptions,
   states,
   Metrics,
   Table,
@@ -24,11 +27,13 @@ import { changeOrderStatus, changeProduct } from "./actions";
 import dynamic from "next/dynamic";
 const ProductView = dynamic(() => import("./product-view").then(m => m.ProductView), { loading: () => <p role="status">Loading product…</p> });
 
-function OrderStatus({ id, label, value, notify, report, blocked }: {
-  blocked: boolean;
-  id: string; label: string; value: string;
+function OrderStatus({ order, label, notify, report }: {
+  order: Data["orders"][number]; label: string;
   notify: (message: string) => void; report: (message: string) => void;
 }) {
+  const { _id:id, status:value } = order;
+  const held = awaitingTransfer(order);
+  const choices = statusOptions(order,true);
   const [busy, start] = useExclusiveTransition();
   const [cancel, setCancel] = useState(false);
   const [next, setNext] = useState(value);
@@ -46,10 +51,10 @@ function OrderStatus({ id, label, value, notify, report, blocked }: {
   }
   return (
     <>
-    <span className={"orderStatus tag " + shown}>
-      <select aria-label={"Order status for " + label} disabled={busy || blocked || ["Delivered","Cancelled"].includes(value)} aria-busy={busy}
+    <span className={"orderStatus tag " + shown} title={held ? "Verify payment in order details first" : undefined}>
+      <select aria-label={"Order status for " + label + (held ? " — awaiting payment verification" : "")} disabled={busy || choices.length < 2} aria-busy={busy}
         value={shown} onChange={event => change(event.target.value)}>
-        {states.filter(state => state === value || (state === "Cancelled" ? ["Pending","Processing"].includes(value) : states.indexOf(state) > states.indexOf(value))).map(state => <option key={state}>{state}</option>)}
+        {choices.map(state => <option key={state}>{state}</option>)}
       </select>
       <ChevronDown aria-hidden="true" size={15} />
       {busy && <small role="status">Updating…</small>}
@@ -351,13 +356,7 @@ export function Lists({
         {!d.inquiries.length && (
           <section className="box">No inquiries yet.</section>
         )}
-        {d.inquiries.map((q, i) => (
-          <section key={i} className="box">
-            <h2>{q.customer?.name}</h2>
-            {q.customer?.email}
-            <p>{q.message}</p>
-          </section>
-        ))}
+        {d.inquiries.map(q=><InquiryCard key={q._id} q={q} rate={d.rate?.value}/>)}
       </>
     );
   return (
@@ -523,7 +522,7 @@ export function Lists({
                     {changing.has(r.key) && <small className="statusSaving">Updating…</small>}
                   </span>
                 ) : orders && headers[i] === "Status" ? (
-                  <OrderStatus blocked={["Pending","Approved","Returned"].includes(d.orders.find(o=>o._id===r.key)?.request?.state ?? "")} id={r.key} label={r.cells[0]} value={v} notify={notify} report={setStatusError} />
+                  <OrderStatus order={d.orders.find(o=>o._id===r.key)!} label={r.cells[0]} notify={notify} report={setStatusError} />
                 ) : ["Status", "Payment"].includes(headers[i]) ? (
                   <Tag value={v} />
                 ) : (

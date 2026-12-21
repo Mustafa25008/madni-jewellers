@@ -38,7 +38,7 @@ export async function backendGet(path: `/api/${string}`, body?: object, session?
         path === "/api/account/staff/product-action" ||
           path === "/api/account/staff/product" ||
           path === "/api/account/staff/image" ||
-          path === "/api/account/profile/photo" || path.startsWith("/api/account/proofs/")
+          path === "/api/account/profile/photo" || path.startsWith("/api/account/inquiries") || path.startsWith("/api/account/proofs/")
           ? 25000
           : 6500,
       ),

@@ -1630,3 +1630,5 @@ html:has(.adminDrawer[open]) { overflow: hidden; }
 .receiptReview form > p {margin:0;line-height:1.6;color:#564e44}
 .receiptReview form .tools {display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 @media(max-width:480px){.staffDialog.receiptReview {padding:16px}.receiptReview .proofReview {padding:12px}}
+.admin-area .paymentHold {display:block;color:#794a14;background:#fdf4e4;border-radius:9px;padding:12px;line-height:1.5;font-size:13px}
+.admin-area .editorSelect select:disabled {background:#f6f3ee;cursor:not-allowed;color:#716658}

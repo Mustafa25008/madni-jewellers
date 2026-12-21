@@ -110,7 +110,7 @@ export async function staffAction(form: FormData) {
   const path = "staff/" + action;
   const tab =
     action === "refund"
-        ? "payments"
+        ? form.get("tab") === "orders" ? "orders" : "payments"
         : action === "order" && form.get("tab") === "payments"
           ? "payments"
           : action + "s";

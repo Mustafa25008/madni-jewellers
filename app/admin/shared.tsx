@@ -56,7 +56,7 @@ export type Data = {
     spent: number;
     createdAt: string;
   })[];
-  inquiries: { message: string; customer?: Contact }[];
+  inquiries: (import("../../components/inquiries").InquiryRow & { customer?: Contact })[];
   counts: Record<string, number>;
   limit: number;
   staff?: { name: string; role: "admin" | "staff" };
@@ -82,6 +82,7 @@ export const date = (value: string) =>
 export const day = (value: string | number) =>
   new Date(value).toLocaleDateString("en-CA", { timeZone: "Asia/Karachi" });
 export const numberOf = (o: Order) => o.orderNumber;
+export const awaitingTransfer = (o?: Order) => !!o?.method && o.method !== "COD" && !o.paid && o.status !== "Cancelled";
 export const payment = (o: Order) =>
   o.refunded
     ? o.refunded === o.total
@@ -105,6 +106,20 @@ export const states = [
   "Delivered",
   "Cancelled",
 ];
+export function refundLocked(o: Order) {
+  return (o.refunded ?? 0) > 0 && (o.status === "Cancelled" || (o.refunded ?? 0) >= o.total);
+}
+export function statusOptions(o: Order, inline = false) {
+  const approvedCancellation = o.status === "Cancelled" && o.request?.kind === "Cancellation" &&
+    o.request.state === "Approved";
+  if (awaitingTransfer(o) || refundLocked(o) ||
+      (!approvedCancellation && ["Pending","Approved","Returned"].includes(o.request?.state ?? "")))
+    return [o.status];
+  if (o.paid) return states.filter(s => s !== "Pending" || o.status === s);
+  return states.filter(s => s === o.status || (s === "Cancelled"
+    ? inline && ["Pending","Processing"].includes(o.status)
+    : states.indexOf(s) > states.indexOf(o.status)));
+}
 export const statusOf = (p: Item) => p.published ? "Active" : "Disabled";
 export const purityOf = (p: Item) =>
   p.purity || p.material?.match(/\d{2}K/i)?.[0] || "—";

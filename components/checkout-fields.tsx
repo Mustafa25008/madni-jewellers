@@ -25,14 +25,14 @@ export function OrderConfirmation({ slugs }: { slugs: string[] }) {
   return null;
 }
 
-export function CheckoutFields({
+export function CheckoutFields({ quote,
   accounts,
   user,
 }: {
-  accounts: ReceivingAccount[];
+  quote?:import("../lib/catalog").Product[]; accounts: ReceivingAccount[];
   user: Shopper | null;
 }) {
-  const { items, message, busy, revision } = useBag();
+  const bagState=useBag(); const {busy,revision}=bagState; const items=quote??bagState.items;const message=quote?"":bagState.message;
   const [useSaved,setSaved]=useState(true);
   const saved=user?.shipping;
   const [delivery, ship] = useState("Home");
@@ -72,7 +72,7 @@ export function CheckoutFields({
               <input type="hidden" name="quantity" value={item.quantity ?? 1} />
             </div>
           ))}
-          <input type="hidden" name="cartRevision" value={revision} />
+          {quote?<input type="hidden" name="quote" value={quote[0].slug.slice(7)}/>:<input type="hidden" name="cartRevision" value={revision} />}
           <input type="hidden" name="id" value={id} />
           <input type="hidden" name="total" value={total} />
           <div className="panel ship">
@@ -188,11 +188,11 @@ export function CheckoutFields({
         </div>
         <Summary items={items} total={total} title="Your order">
           <SubmitButton
-            disabled={!id || busy || revision === undefined}
+            disabled={!id || (!quote && (busy || revision === undefined))}
             className="button wide"
             waiting="Placing order…"
           >
-            Place Order
+            {quote?"Accept & place order":"Place Order"}
           </SubmitButton>
           <p className="secure">
             <LockKeyhole size={15} />

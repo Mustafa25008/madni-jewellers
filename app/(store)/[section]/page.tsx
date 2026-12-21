@@ -1,5 +1,6 @@
+import {Inbox,InquiryPage,replies} from "../../../components/inquiries";
 import { ProofInput } from "../../../components/proof-input";
-import { randomUUID } from "node:crypto";
+
 import { SubmitButton } from "../../../components/submission";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
@@ -8,15 +9,17 @@ import { shopper } from "../../../lib/shopper";
 import { submitAccount, submitProof } from "../../actions";
 import { CheckoutFields } from "../../../components/checkout-fields";
 import { PaymentDestination, type ReceivingAccount } from "../../../components/receiving";
-import { Orders, OrderView, type StoreOrder } from "../../../components/orders";
+import { Orders, OrderView, ProofNotice, type StoreOrder } from "../../../components/orders";
 import { AuthPage } from "../../../components/auth-page";
 
 const titles = {
   signup: "Create your account",
   login: "Welcome back",
   checkout: "Checkout",
+  contact: "Contact us",
   custom: "Request a custom design",
   orders: "My orders",
+  inquiries:"My Inquiries",
 };
 
 export default async function AccountPage({
@@ -32,21 +35,27 @@ export default async function AccountPage({
   const query = await searchParams;
   const signup = section === "signup";
   const login = section === "login";
-  const next = ["checkout", "custom"].includes(query.next) ? query.next : "orders";
+  const next=/^(checkout|inquiries|custom(\?product=[a-z0-9-]+)?|contact(\?order=MJ-[A-F0-9]{8})?)$/.test(query.next)?query.next:"orders";
   const token = (await cookies()).get("mj-session")?.value;
+  const contactPath=/^MJ-[A-F0-9]{8}$/.test(query.order)?"contact?order="+query.order:"contact";
+  if(section==="custom"&&(query.contact||query.order))redirect("/"+contactPath);
+  if(!token&&section==="contact")redirect("/login?next="+encodeURIComponent(contactPath));
+  if(!token&&section==="custom"&&query.product&&/^[a-z0-9-]+$/.test(query.product))redirect("/login?next="+encodeURIComponent("custom?product="+query.product));
   if (!token && !signup && !login) redirect(`/login?next=${section}`);
 
   if (signup || login) return <AuthPage signup={signup} next={next} error={query.error} />;
+  if(section==="inquiries")return <Inbox rows={await replies(token,true)}/>;
+  if(section==="custom"||section==="contact")return <InquiryPage query={query} token={token} support={section==="contact"}/>;
   const user = await shopper();
   if (section === "orders") {
     if (query.view && query.view !== "profile") redirect("/orders");
     if(query.view==="profile" && user) return <Orders orders={[]} user={user} view="profile"/>;
-    const result = await backendGet("/api/account/orders", undefined, token);
+    const result=await backendGet("/api/account/orders",undefined,token);
     if (result?.status === 401) redirect("/login");
     if (!result?.ok) return <p className="container section">Orders are temporarily unavailable.</p>;
     const orders: StoreOrder[] = await result.json();
     const order = orders.find(
-      (o) => o._id === query.placed || o._id === query.receipt || o.orderNumber === query.order,
+      (o) => o._id === query.accepted || o._id === query.placed || o._id === query.receipt || o.orderNumber === query.order,
     );
     if (!order) return <Orders orders={orders} user={user} filter={query.filter} view={query.view} />;
     const response =
@@ -56,12 +65,13 @@ export default async function AccountPage({
     const accounts: ReceivingAccount[] = response?.ok ? await response.json() : [];
     return (
       <OrderView user={user} o={order} placed={order._id === query.placed}>
-        <div className="proofArea">
+        <div id="replace-proof" className={order.rejected ? "proofArea panel replacement" : "proofArea"}>
+          <ProofNotice order={order}/>
           {order.method &&
             order.method !== "COD" &&
             !order.paid &&
             order.status !== "Cancelled" &&
-            (!order.proofAt || order.rejected) &&
+            !order.proofAt &&
             (() => {
               const account = accounts.find((a) => a.method === order.method);
               return account && account.version === order.receivingVersion ? (
@@ -80,9 +90,9 @@ export default async function AccountPage({
                 : "Receipt could not be saved. Check the current order status and try again."}
             </p>
           )}
-          {order.proofAt && (
+          {order.proofAt && !order.rejected && (
             <a className="button" target="_blank" rel="noreferrer" href={"/api/proofs/" + order._id}>
-              {order.rejected ? "View rejected receipt" : "View payment proof"}
+              View payment proof
             </a>
           )}
           {order.method &&
@@ -90,9 +100,9 @@ export default async function AccountPage({
             !order.paid &&
             order.status !== "Cancelled" &&
             (!order.proofAt || order.rejected) && (
-              <form id="replace-proof" action={submitProof} className="receipt-form">
+              <form action={submitProof} className="receipt-form">
                 <input type="hidden" name="order" value={order._id} />
-                {order.rejected && <h2>Replace payment proof</h2>}
+                {order.rejected && <h2>Upload a new receipt</h2>}
                 <label>
                   Payment proof · JPEG, PNG or WebP up to 10 MB
                   <ProofInput name="image" />
@@ -110,6 +120,8 @@ export default async function AccountPage({
       </OrderView>
     );
   }
+  const offer=query.quote?(await replies(token))?.find(q=>q._id===query.quote&&q.total):undefined;
+  if(query.quote&&!offer)redirect("/inquiries");
   const paymentResponse =
     section === "checkout" ? await backendGet("/api/account/receiving", undefined, token) : null;
   if (paymentResponse?.status === 401) redirect("/login?next=checkout");
@@ -119,7 +131,6 @@ export default async function AccountPage({
       action={submitAccount}
       className={section === "checkout" ? "container storePage checkoutForm" : "panel inquiryForm"}
     >
-      {section === "custom" && <h1>{query.order ? "Contact support" : title}</h1>}
       {query.error && (
         <p role="alert">
           {query.error === "412"
@@ -132,29 +143,7 @@ export default async function AccountPage({
         </p>
       )}
       <input type="hidden" name="action" value={section === "checkout" ? "orders" : "inquiries"} />
-      {section === "checkout" ? (
-        <CheckoutFields user={user} accounts={accounts} />
-      ) : query.sent ? (
-        <p>Your request was submitted.</p>
-      ) : (
-        <>
-          <label>
-            {query.order ? "How can we help?" : "Describe the piece you have in mind"}
-            <textarea
-              name="message"
-              required
-              rows={6}
-              minLength={5}
-              maxLength={2000}
-              defaultValue={/^MJ-[0-9A-F]{8}$/.test(query.order) ? "Order " + query.order + " · " : ""}
-            />
-          </label>
-          <input type="hidden" name="requestId" value={randomUUID()} />
-          <SubmitButton className="button" waiting="Sending…">
-            Send request
-          </SubmitButton>
-        </>
-      )}
+      <CheckoutFields user={user} accounts={accounts} quote={offer?[{name:offer.name!,slug:"custom-"+offer._id,price:offer.total,quantity:1,imageUrl:offer.imageUrl||(offer.hasImage?"/api/inquiries/"+offer._id:undefined),material:offer.purity+" Gold · "+offer.weight+" g"}]:undefined}/>
     </form>
   );
 }

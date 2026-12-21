@@ -73,6 +73,7 @@ export function Purchase({ product, signedIn }: { product: Product; signedIn: bo
       >
         {opening ? "Opening checkout…" : "Buy Now"}
       </button>
+      <Link className="button outline wide" href={"/custom?product="+product.slug}>Customise this design</Link>
       {prompt && <LoginPrompt close={() => setPrompt(false)} />}
       {!signedIn && (
         <p className="guestNote">

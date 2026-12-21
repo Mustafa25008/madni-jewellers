@@ -62,18 +62,20 @@ export async function submitAccount(form: FormData) {
     redirect("/");
   }
   const jar = await cookies();
-  const destination = action === "orders" ? "checkout" : action === "inquiries" ? "custom" : action;
-  const next =
-    form.get("next") === "checkout" ? "checkout" : form.get("next") === "custom" ? "custom" : "orders";
+  const destination = action === "orders" ? "checkout" : action === "inquiries" ? (form.get("kind")==="Support"?"contact":"custom") : action;
+  const target=String(form.get("next"));const next=/^(checkout|inquiries|custom(\?product=[a-z0-9-]+)?|contact(\?order=MJ-[A-F0-9]{8})?)$/.test(target)?target:"orders";
   if (action === "signup" && form.get("confirm") !== form.get("password"))
     return finish("/signup?error=match&next=" + next,"signupFailed");
   const proof = form.get("proof");
   form.delete("proof");
+  const image=action==="inquiries"&&proof instanceof File&&proof.size?proof:null;
+  if(image&&imageError(image))return finish("/custom?error=400","failed");
 
   const response = await backendGet(
     `/api/account/${action}`,
     {
       ...Object.fromEntries(form),
+      image:image?Buffer.from(await image.arrayBuffer()).toString("base64"):undefined,
       slugs: form.getAll("slug"),
       quantities: form.getAll("quantity").map(Number),
       total: Number(form.get("total")),
@@ -84,9 +86,10 @@ export async function submitAccount(form: FormData) {
   if (response?.status === 401 && action !== "login") redirect(`/login?next=${destination}`);
   if (!response?.ok) {
     const code = response?.status ?? 503;
-    return finish(`/${destination}?error=${code}&next=${next}`,action==="login"?"authFailed":action==="signup"?"signupFailed":action==="orders"?"checkoutFailed":"failed");
+    const context=new URLSearchParams(); for(const k of ["quote","orderNumber","slug"])if(form.get(k)&&(action==="inquiries"||k==="quote"))context.set(k==="slug"?"product":k==="orderNumber"?"order":k,String(form.get(k)));
+    return finish(`/${destination}?${context}&error=${code}&next=${next}`,action==="login"?"authFailed":action==="signup"?"signupFailed":action==="orders"?"checkoutFailed":"failed");
   }
-  if (action === "inquiries") return finish("/custom?sent=1","inquiry");
+  if (action === "inquiries") return finish("/inquiries","inquiry");
   if (action === "orders") {
     const { id } = await response.json();
     if (proof instanceof File && proof.size) {
@@ -137,4 +140,11 @@ export async function orderRequest(input: {
     revalidatePath("/orders");
   }
   return result?.status ?? 503;
+}
+
+export async function replyInquiry(form:FormData){
+ const token=(await cookies()).get("mj-session")?.value;
+ if(!token)redirect("/admin");
+ const res=await backendGet("/api/account/inquiries/reply",{...Object.fromEntries(form),rate:Number(form.get("rate")),charges:Number(form.get("charges")),extras:Number(form.get("extras"))},token);
+ return finish("/admin?tab=inquiries",res?.ok?"reply":"failed");
 }

@@ -53,9 +53,11 @@ export function Footer() {
           <div>
             <strong>Customer Care</strong>
             <Link href="/orders">My Orders</Link>
+            <Link href="/inquiries">My Inquiries</Link>
             <Link href="/#benefits">Shipping &amp; Delivery</Link>
             <Link href="/#gold-rate">Gold Rate</Link>
             <Link href="/custom">Custom Orders</Link>
+            <Link href="/contact">Contact Us</Link>
             <Link href="/catalog?saved=1">Favourites</Link>
           </div>
           <div>

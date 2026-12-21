@@ -1,10 +1,27 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "./feedback";
 import { currentBag } from "../app/actions";
 import { useShopping } from "./shopping-provider";
 import { isProduct, type Product } from "../lib/catalog";
+
+export function OrderRefresh() {
+  const router=useRouter();
+  useEffect(()=>{
+    let last=Date.now();
+    function refresh(){
+      if(document.hidden || Date.now()-last<5000 || document.querySelector("dialog[open]")) return;
+      if(document.querySelector<HTMLInputElement>(".receipt-form input[type=file]")?.files?.length) return;
+      last=Date.now();
+      router.refresh();
+    }
+    const timer=setInterval(refresh,30000);
+    window.addEventListener("focus",refresh);
+    return ()=>{clearInterval(timer);window.removeEventListener("focus",refresh)};
+  },[router]);
+  return null;
+}
 
 export function Reorder({ items }: { items: Product[] }) {
   const { change, ready, busy: saving } = useShopping();

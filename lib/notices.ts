@@ -1,7 +1,7 @@
 export const notices = {
   login:"Signed in successfully.", signup:"Account created.", logout:"Signed out.",
   order:"Order placed successfully.", receipt:"Payment proof uploaded.",
-  inquiry:"Inquiry sent.", rate:"Gold rate updated.", refund:"Refund recorded.",
+  reply:"Reply sent.", inquiry:"Inquiry sent.", rate:"Gold rate updated.", refund:"Refund recorded.",
   orderUpdate:"Order updated.", created:"Product created.", updated:"Product updated.",
   setup:"Admin account created.", proofFailed:"Order placed, but payment proof upload failed.",
   cleanup:"Product saved. Photo cleanup will retry automatically.",

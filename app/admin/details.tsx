@@ -10,6 +10,9 @@ import {
   money,
   date,
   payment,
+  awaitingTransfer,
+  statusOptions,
+  refundLocked,
   states,
   purityOf,
   weightOf,
@@ -332,7 +335,7 @@ function ReviewDialog({o,tab,page,verify,pending,close}:{
       <input type="hidden" name="paid" value={verify?"on":"off"}/>
       <h2 id="reviewTitle">{title}</h2>
       <div className="reviewAmount"><span>{o.orderNumber} · {o.method || "COD"}</span><strong>{money(o.total)}</strong></div>
-      {verify ? <p>Confirm you received the full payment. {o.status==="Pending"?"This order will move to Processing. ":""}Once verified, the payment cannot be unverified.</p> :
+      {verify ? <p>{o.rejected && "This receipt was previously rejected. "}Confirm you received the full payment. {o.status==="Pending"?"This order will move to Processing. ":""}Once verified, the payment cannot be unverified.</p> :
         <div className="proofReview">
           <strong><MessageSquareText size={18}/>Visible to the customer</strong>
           <p>Explain what to correct before submitting another receipt.</p>
@@ -380,6 +383,9 @@ export function OrderDetail({
   products: Item[];
 }) {
   const [review,showReview]=useState<"verify"|"reject">();
+  const [selectedStatus, selectStatus] = useState(o.status);
+  const choices = statusOptions(o);
+  const cancelling = selectedStatus === "Cancelled" && o.status !== "Cancelled";
   const subtotal = o.items.reduce((sum, item) => sum + (item.price ?? 0) * (item.quantity ?? 1), 0);
   const delivery = o.total - subtotal;
   return (
@@ -458,14 +464,20 @@ export function OrderDetail({
             <label>
               Order status
               <span className="editorSelect">
-                <select key={o.status} name="status" defaultValue={o.status}>
-                  {states.filter(s => s === o.status || (s !== "Cancelled" && states.indexOf(s) > states.indexOf(o.status)
-                    && !["Pending","Approved","Returned"].includes(o.request?.state ?? "")))
-                    .map(s => <option key={s}>{s}</option>)}
+                {choices.length===1 && <input type="hidden" name="status" value={o.status}/>}
+                <select disabled={choices.length===1} name="status" value={selectedStatus} onChange={e=>selectStatus(e.target.value)}>
+                  {choices.map(s => <option key={s}>{s}</option>)}
                 </select>
                 <ChevronDown size={16} aria-hidden="true" />
               </span>
             </label>
+            {cancelling && <small className="paymentHold">Saving will cancel this order. Refunds are handled separately.</small>}
+            {refundLocked(o) && <small className="paymentHold">Order status is locked because a refund has been recorded.</small>}
+            {o.status==="Cancelled" && selectedStatus!=="Cancelled" && <small className="paymentHold">Saving will reopen this order as {selectedStatus}. Payment records will stay unchanged.</small>}
+            {awaitingTransfer(o) && <small className="paymentHold">
+                {o.rejected ? "If the transfer has arrived, verify the existing receipt. Otherwise, wait for a new one." :
+                  "Verify payment to advance this order."}
+            </small>}
             <label>
               Courier tracking number
               <input
@@ -476,8 +488,8 @@ export function OrderDetail({
               />
             </label>
             <label>
-              Internal reason for change (optional)
-              <input name="reason" readOnly={o.status==="Cancelled"} maxLength={500} minLength={3}
+              {cancelling ? "Cancellation reason *" : "Internal reason for change (optional)"}
+              <input name="reason" required={cancelling} readOnly={o.status==="Cancelled" && selectedStatus==="Cancelled"} maxLength={500} minLength={3}
                 placeholder="For staff order history only" />
             </label>
             <label>
@@ -505,9 +517,10 @@ export function OrderDetail({
           </section>
         </div>
       </form>
-      {o.paid && (
+      {(o.status === "Cancelled" || (o.paid && o.request?.kind === "Return" && o.request.state === "Returned")) && (
         <section className="box internal">
           <h2>Manual refunds</h2>
+          {!o.paid ? <p>No verified payment is recorded. There is no refund to record yet.</p> : <>
           {o.refunds?.map((r) => (
             <p key={r.reference}>
               {date(r.at)} · {money(r.amount)} · {r.reference}
@@ -519,6 +532,8 @@ export function OrderDetail({
           </p>
           {(o.refunded ?? 0) < o.total && (
             <form data-panel-save inert={!!pending} className="refundForm" action={staffAction}>
+              <p>Return the money first. Recording a refund locks the order status and does not transfer funds.</p>
+              <input type="hidden" name="tab" value={tab} />
               <input type="hidden" name="action" value="refund" />
               <input type="hidden" name="page" value={page} />
               <input type="hidden" name="id" value={o._id} />
@@ -552,9 +567,12 @@ export function OrderDetail({
                 cannot be undone.
                 <input type="checkbox" name="confirmed" required />
               </label>
-              <button disabled={!!pending} className="primary">{pending === "refund" ? "Recording…" : "Record refund"}</button>
+              <button disabled={!!pending || dirty} className="primary">{pending === "refund" ? "Recording…" : "Record refund"}</button>
+              {dirty && <small>Save or undo order changes before recording a refund.</small>}
             </form>
           )}
+          {(o.refunded ?? 0) >= o.total && <strong>Fully refunded</strong>}
+          </>}
         </section>
       )}
     </>

@@ -42,6 +42,7 @@ export function OrderedPiece({ item, current }: { item: Order["items"][number]; 
         <a key={url} href={url} target="_blank" rel="noreferrer" aria-label={"Open photo " + (index+1)}>
           <ProductImage product={{ ...piece, imageUrl: url }} width={320} />
         </a>)}</div>}
+      {design?.references?.filter(url=>/^\/api\/inquiries\/[a-f0-9]{24}$/.test(url)).map(url=><a key={url} href={url} target="_blank" rel="noreferrer">View design reference</a>)}
       <dl>{details.map(([label,value]) => value != null && value !== "" &&
         <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
     </dialog>

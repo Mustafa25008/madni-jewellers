@@ -47,7 +47,7 @@ export function RequestDialog({ order, operation, staff, close }: {
       }}>
         <h2>{title}</h2>
         <p>Order {order.orderNumber} · {order.status}</p>
-        {operation === "cancel" && <p>This cannot be undone. Any refund is handled separately.</p>}
+        {operation === "cancel" && <p>This will cancel the order. Any refund is handled separately.</p>}
         <label>{operation === "support" ? "Message for the shop" : "Reason"}
           <textarea name="reason" maxLength={500} required minLength={3} rows={3} readOnly={busy} />
         </label>
@@ -60,8 +60,9 @@ export function RequestDialog({ order, operation, staff, close }: {
   );
 }
 
-export function OrderRequests({ order, staff = false, disabled = false, header = false }: {
+export function OrderRequests({ order, staff = false, disabled = false, header = false, actionsOnly = false }: {
   order: Summary; staff?: boolean; disabled?: boolean; header?: boolean;
+  actionsOnly?: boolean;
 }) {
   const [operation, choose] = useState<Operation>();
   const { request, status } = order;
@@ -77,24 +78,24 @@ export function OrderRequests({ order, staff = false, disabled = false, header =
     if (staff) actions.push("receive");
   } else if (!completed && status !== "Cancelled") {
     if (staff && ["Shipped", "Delivered"].includes(status)) actions.push("return");
-    if (!staff) {
+    if (!staff && actionsOnly) {
       if (status === "Pending") actions.push("cancel");
       if (status === "Processing") actions.push("cancellation");
       if (status === "Shipped") actions.push("support");
       if (status === "Delivered") actions.push("return");
     }
   }
-  const refund = !header && (status === "Cancelled" || completed) && order.paid && (order.refunded ?? 0) < (order.total ?? 0);
-  if (!actions.length && (header || (!request && !refund))) return null;
-  return <div className={header ? "orderHeaderAction" : "requestSummary"}>
-    {!header && request && <>
+  const refund = !header && !actionsOnly && (status === "Cancelled" || completed) && order.paid && (order.refunded ?? 0) < (order.total ?? 0);
+  if (!actions.length && (header || actionsOnly || (!request && !refund))) return null;
+  return <div className={actionsOnly ? "customerOrderAction" : header ? "orderHeaderAction" : "requestSummary"}>
+    {!header && !actionsOnly && request && <>
       <strong>{request.kind} · {request.state}</strong>
       <p>{request.reason}</p>
       {request.response && <p>Shop response · {request.response}</p>}
     </>}
     {refund && <p>Manual refund pending · Rs. {((order.total ?? 0) - (order.refunded ?? 0)).toLocaleString("en-US")}</p>}
     {actions.map(action => <button key={action} type="button" disabled={disabled}
-      className={action === "cancel" || action === "reject" ? "danger" : "primary"}
+      className={actionsOnly ? (action === "support" ? "sandBtn wide" : "button outline " + (action === "return" ? "" : "cancelOrder")) : action === "cancel" || action === "reject" ? "danger" : "primary"}
       onClick={() => { choose(action); }}>
       {staff && action === "return" ? "Start return" : labels[action]}
     </button>)}

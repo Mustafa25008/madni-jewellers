@@ -29,7 +29,8 @@ export function ProductImage({
   width?: number;
   sizes?: string;
 }) {
-  const src = productPhotoUrl(product.imageUrl);
+  const privatePhoto=product.imageUrl&&/^\/api\/inquiries\/[a-f0-9]{24}$/.test(product.imageUrl);
+  const src = privatePhoto?product.imageUrl:productPhotoUrl(product.imageUrl);
   const url = (w: number) =>
     src?.replace("/image/upload/", "/image/upload/f_auto,q_auto,c_limit,w_" + w + "/");
   const widths = [128, 256, 384, 640, 800, 1000, 1280].filter((w) => w <= width);
@@ -41,7 +42,7 @@ export function ProductImage({
           src={url(width)}
           width={width}
           height={width}
-          srcSet={widths.map((w) => url(w) + " " + w + "w").join(", ")}
+          srcSet={privatePhoto?undefined:widths.map((w) => url(w) + " " + w + "w").join(", ")}
           sizes={
             sizes ??
             (width <= 128

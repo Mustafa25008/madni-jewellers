@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import {
-  Package,
+  Package, MessageSquare,
   UserRound,
   LogOut,
   Menu,
@@ -46,6 +46,7 @@ export function StoreMenu({ children }: { children: React.ReactNode }) {
           {children}
           <Link href="/catalog#search">Search</Link>
           <Link href="/orders">My Orders</Link>
+          <Link href="/inquiries">My Inquiries</Link>
           <Link href="/custom">Custom design</Link>
           <Link href="/#gold-rate">Gold rate</Link>
         </div>
@@ -115,6 +116,7 @@ export function StoreControls({ name, avatar }: { name?: string; avatar?:string 
           </summary>
           <div className="panel">
             <Link href="/orders"><Package aria-hidden="true" />My Orders</Link>
+            <Link href="/inquiries"><MessageSquare aria-hidden="true" />My Inquiries</Link>
             <Link href="/catalog?saved=1"><Heart aria-hidden="true" />Favourites</Link>
             <Link href="/orders?view=profile"><UserRound aria-hidden="true" />Profile</Link>
             <form action={logout}>
