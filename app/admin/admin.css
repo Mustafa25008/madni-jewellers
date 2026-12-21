@@ -267,9 +267,6 @@
   margin-bottom: 24px;
   position: relative;
 }
-.workspace > a + .mjHead {
-  margin-top: 28px;
-}
 .mjHead p {
   font-size: 14px;
 }

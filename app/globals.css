@@ -80,7 +80,7 @@ p {color:#6b645a;line-height:1.65;margin:12px 0 24px;overflow-wrap:anywhere}
 .heart {display:grid;place-items:center;border:none;border-radius:50%;width:38px;height:38px;padding:0}
 .piece .heart {position:absolute;right:12px;top:12px}
 .heart[aria-pressed=true] {color:#ef4444}
-.bespoke {background:#f2ecdf;padding:56px 0}
+.bespoke {padding:56px 0}
 .banner {background:var(--green);padding:64px;border-radius:24px;grid-template-columns:1fr 36%}
 .banner-art {border-radius:16px;background:linear-gradient(135deg,#2d6050,#15503e);aspect-ratio:1.46}
 .banner h2,.banner p,.banner small,footer p,footer .logo {color:white}

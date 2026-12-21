@@ -189,11 +189,6 @@ export function Panel({
     <div className="management" onSubmitCapture={submit}>
       <AdminNavigation alerts={notificationsControl} dismiss={() => setAlerts(false)}>{navigation}</AdminNavigation>
       <main id="main-content" className="workspace">
-        {order && (
-          <Link href={link}>
-            {label}　›　{numberOf(order)}
-          </Link>
-        )}
         <div className="mjHead">
           <div>
             <h1>

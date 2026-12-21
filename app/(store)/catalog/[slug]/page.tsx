@@ -1,7 +1,6 @@
 import { shopper } from "../../../../lib/shopper";
 import { Specs, PieceInfo } from "../../../../components/piece-info";
 import { money } from "../../../../lib/bag";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Gallery } from "../../../../components/gallery";
 import { Purchase, ProductGrid } from "../../../../components/product-card";
@@ -18,9 +17,6 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const related = collection.items.filter((item) => item.slug !== slug).slice(0, 4);
   return (
     <section className="container section">
-      <div className="crumb">
-        <Link href="/">Home</Link> › <Link href="/catalog">Shop</Link> › {product.name}
-      </div>
       <article className="detail">
         <Gallery key={slug} product={product} />
         <div>

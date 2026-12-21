@@ -17,9 +17,6 @@ export function Cart({ signedIn }: { signedIn: boolean }) {
   }
   return (
     <section className="container storePage">
-      <div className="crumb">
-        <Link href="/">Home</Link> › Shopping Cart
-      </div>
       <h1>Shopping Cart</h1>
       {message ? (
         <p role="status">{message}</p>

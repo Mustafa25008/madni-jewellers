@@ -99,9 +99,6 @@ export function Orders({
   return (
     <section className="storePage container">
       {view!=="profile" && <OrderRefresh/>}
-      <div className="crumb">
-        <Link href="/">Home</Link> › My Account › {view==="profile"?"Profile":"My Orders"}
-      </div>
       <div className="accountContent">
         {view === "profile" ? (user ? <Profile user={user}/> : <p>Profile unavailable. Please try again.</p>) : (
           <div>
@@ -245,9 +242,6 @@ export function OrderView({
   return (
     <section className="container storePage orderView">
       <OrderRefresh/>
-      <div className="crumb">
-        <Link href="/">Home</Link> › <Link href="/orders">My Orders</Link> › {o.orderNumber}
-      </div>
       <div className="row">
         <h1>
           Order {o.orderNumber} <Badge o={o} />

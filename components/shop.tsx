@@ -2,7 +2,6 @@
 import { useEffect, useState } from "react";
 import { catalogBatch } from "../app/actions";
 import { ChevronDown, SlidersHorizontal } from "lucide-react";
-import Link from "next/link";
 import { useShopping } from "./shopping-provider";
 import { ProductGrid } from "./product-card";
 import type { Product } from "../lib/catalog";
@@ -69,9 +68,6 @@ export function Shop(props: {
   const cap = Math.max(1, ...all.map((p) => p.price ?? 0));
   return (
     <section className="container storePage">
-      <div className="crumb">
-        <Link href="/">Home</Link> › {props.saved ? "Favourites" : "Shop"}
-      </div>
       <div className="row">
         <div>
           <h1>{props.saved ? "Favourites" : "All Jewellery"}</h1>
