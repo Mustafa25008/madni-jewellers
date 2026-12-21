@@ -107,8 +107,6 @@ export async function staffAction(form: FormData) {
     action !== "rate"
   )
     redirect("/admin");
-  if (action === "order" && form.has("override"))
-    form.set("status", String(form.get("override")));
   const path = "staff/" + action;
   const tab =
     action === "refund"
@@ -120,7 +118,7 @@ export async function staffAction(form: FormData) {
     action === "rate"
       ? "/admin?tab=dashboard"
       : `/admin?tab=${tab}&page=${Number(form.get("page")) || 1}` +
-        (action === "refund"
+        (action === "refund" || action === "order"
           ? "&order=" + encodeURIComponent(String(form.get("id")))
           : "");
   const files = form.getAll("image");

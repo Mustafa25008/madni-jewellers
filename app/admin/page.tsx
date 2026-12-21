@@ -39,5 +39,5 @@ async function AdminContent({ params }: { params: Params }) {
   if (!response?.ok || (extra !== undefined && !extra?.ok)) throw Error("Admin data unavailable");
   const data = await response.json();
   if (extra) data[tab === "staff" ? "team" : "receiving"] = await extra.json();
-  return <Panel key={JSON.stringify(params)} requestId={randomUUID()} data={data} params={params} page={page} />;
+  return <Panel key={detail ? randomUUID() : JSON.stringify(params)} requestId={randomUUID()} data={data} params={params} page={page} />;
 }

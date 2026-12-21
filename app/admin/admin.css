@@ -1606,3 +1606,26 @@ html:has(.adminDrawer[open]) { overflow: hidden; }
   .mjTable .productStatus { max-width: 100%; }
   .mjTable td:has(.productStatus) .staffStatus { width: 100%; min-width: 0; font-size: 13px; }
 }
+
+.admin-area .proofReview {
+  display:grid; gap:12px; min-width:0; padding:16px;
+  border:1px solid #ebcabb; border-radius:14px; background:#fff9f5;
+}
+.proofReview strong {display:flex; align-items:center; gap:8px; color:#913724}
+.admin-area .proofReview p {
+  margin:0; color:#654b40; font-size:14px; line-height:1.55;
+  overflow-wrap:anywhere; white-space:pre-wrap;
+}
+.admin-area .proofReview label {display:grid; gap:7px; min-width:0}
+.admin-area .proofReview :is(select,textarea) {width:100%;min-width:0;background-color:white}
+.admin-area .proofReview textarea {resize:vertical;line-height:1.5}
+.admin-area .proofReview small {justify-self:end;margin-top:-8px;color:#74665d}
+.admin-area .proofReview .pair {display:flex; flex-wrap:wrap}
+.admin-area .receiptReview .sendReason {color:white;background:#a93622;border-color:#a93622}
+@media print {.receiptReview,.proofReview {display:none}}
+
+.receiptReview .reviewAmount {display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:14px;background:#f8f4eb;border-radius:10px;font-size:14px}
+.receiptReview .reviewAmount strong {color:var(--green);font-size:17px}
+.receiptReview form > p {margin:0;line-height:1.6;color:#564e44}
+.receiptReview form .tools {display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+@media(max-width:480px){.staffDialog.receiptReview {padding:16px}.receiptReview .proofReview {padding:12px}}

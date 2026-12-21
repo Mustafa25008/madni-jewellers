@@ -30,6 +30,7 @@ export type Order = {
   method?: string;
   proofAt?: string;
   rejected?: boolean;
+  rejectionReason?: string;
   createdAt: string;
   paidAt?: string;
   status: string;

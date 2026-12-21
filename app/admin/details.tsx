@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { ChevronDown, Check, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ChevronDown, Check, X, MessageSquareText } from "lucide-react";
 import { ProductPhotos } from "./product-photos";
 import { OrderedPiece } from "./ordered-piece";
 import { OrderRequests } from "../../components/order-requests";
@@ -301,7 +301,71 @@ function OrderHistory({ order }: { order: Order }) {
   );
 }
 
+const rejectionTemplates = [
+  ["Unclear receipt", "The receipt is hard to read. Please upload a clear image of the full receipt."],
+  ["Missing transaction details", "Please include the transaction ID, date and amount in your receipt."],
+  ["Amount mismatch", "The amount shown differs from the order total. Please check the receipt or contact us before paying again."],
+  ["Wrong recipient", "The recipient does not match our payment account. Please contact us before making another payment."],
+  ["Transfer pending", "The transfer is still pending. Please upload the completed transaction receipt once your bank confirms it."],
+] as const;
+
+function ReviewDialog({o,tab,page,verify,pending,close}:{
+  o:Order; tab:string; page:number; verify:boolean; pending:string; close:()=>void;
+}) {
+  const ref=useRef<HTMLDialogElement>(null);
+  const [message,setMessage]=useState(o.rejectionReason ?? "");
+  useEffect(()=>{ ref.current?.showModal() },[]);
+  const title=verify?"Verify payment?":o.rejected?"Edit rejection reason":"Reject payment proof";
+  return <dialog className="staffDialog receiptReview" ref={ref} aria-labelledby="reviewTitle"
+    onCancel={e=>{e.preventDefault();if(!pending)close()}}>
+    <form data-panel-save action={staffAction} inert={!!pending}>
+        <input type="hidden" name="action" value="order"/>
+        <input type="hidden" name="tab" value={tab}/>
+        <input type="hidden" name="page" value={page}/>
+        <input type="hidden" name="id" value={o._id}/>
+        <input type="hidden" name="previous" value={o.status}/>
+        <input type="hidden" name="status" value={o.status}/>
+        <input type="hidden" name="proofAt" value={o.proofAt}/>
+        <input type="hidden" name="rejected" value={verify?"off":"on"}/>
+        <input type="hidden" name="reviewOnly" value="on"/>
+
+      <input type="hidden" name="paid" value={verify?"on":"off"}/>
+      <h2 id="reviewTitle">{title}</h2>
+      <div className="reviewAmount"><span>{o.orderNumber} · {o.method || "COD"}</span><strong>{money(o.total)}</strong></div>
+      {verify ? <p>Confirm you received the full payment. {o.status==="Pending"?"This order will move to Processing. ":""}Once verified, the payment cannot be unverified.</p> :
+        <div className="proofReview">
+          <strong><MessageSquareText size={18}/>Visible to the customer</strong>
+          <p>Explain what to correct before submitting another receipt.</p>
+                <label>Start with a suggestion
+                  <span className="editorSelect">
+                    <select value={rejectionTemplates.find(([,text])=>text===message)?.[0] ?? ""}
+                      onChange={e=>setMessage(rejectionTemplates.find(([label])=>label===e.target.value)?.[1] ?? "")}>
+                      <option value="">Custom message</option>
+                      {rejectionTemplates.map(([label])=><option key={label}>{label}</option>)}
+                    </select>
+                    <ChevronDown size={16} aria-hidden="true"/>
+                  </span>
+                </label>
+                <label>Message to customer *
+                  <textarea required minLength={3} maxLength={500} rows={4} name="rejectionReason"
+                    placeholder="Explain what needs to change on the receipt."
+                    value={message} onChange={e=>setMessage(e.target.value)}/>
+                </label>
+                <small>{message.length} / 500</small>
+
+        </div>}
+      <div className="tools">
+        <button type="button" autoFocus disabled={!!pending} onClick={close}>Cancel</button>
+        <button className={verify?"primary":"sendReason"} disabled={!!pending || (!verify && message.trim().length<3)}>
+          {pending?"Saving…":verify?"Confirm payment":o.rejected?"Save message":"Reject proof"}
+        </button>
+      </div>
+    </form>
+  </dialog>
+}
+
 export function OrderDetail({
+  dirty,setDirty,
   pending,
   order: o,
   tab,
@@ -309,12 +373,13 @@ export function OrderDetail({
   products,
 }: {
   pending: string;
+  dirty:boolean; setDirty:(value:boolean)=>void;
   order: Order;
   tab: string;
   page: number;
   products: Item[];
 }) {
-  const [pay, setPay] = useState(payment(o));
+  const [review,showReview]=useState<"verify"|"reject">();
   const subtotal = o.items.reduce((sum, item) => sum + (item.price ?? 0) * (item.quantity ?? 1), 0);
   const delivery = o.total - subtotal;
   return (
@@ -324,7 +389,11 @@ export function OrderDetail({
         <span className={"tag " + payment(o)}>Payment: {payment(o)}</span>
       </div>
       <OrderRequests key={o._id + o.status + o.request?.state} order={o} staff disabled={!!pending} />
-      <form data-panel-save inert={!!pending} action={staffAction} className="mjGrid" id="order">
+      {review && <ReviewDialog o={o} tab={tab} page={page} verify={review==="verify"} pending={pending} close={()=>showReview(undefined)}/>}
+      <form data-panel-save onChange={e=>{
+        const data=new FormData(e.currentTarget);
+        setDirty(data.get("status")!==o.status || data.get("tracking")!==(o.tracking??"") || data.get("note")!==(o.note??""));
+      }} inert={!!pending} action={staffAction} className="mjGrid" id="order">
         <input type="hidden" name="previous" value={o.status} />
         <input type="hidden" name="action" value="order" />
         <input type="hidden" name="tab" value={tab} />
@@ -350,7 +419,7 @@ export function OrderDetail({
             <h2>Payment verification</h2>
             <dl>
               <div><dt>Method</dt><dd>{o.method || "COD"}</dd></div>
-              <div><dt>Amount due</dt><dd>{money(o.paid || pay === "Verified" ? 0 : o.total)}</dd></div>
+              <div><dt>Amount due</dt><dd>{money(o.paid ? 0 : o.total)}</dd></div>
             </dl>
             {o.proofAt && (
               <a href={"/api/proofs/" + o._id} target="_blank" rel="noreferrer"
@@ -361,36 +430,28 @@ export function OrderDetail({
             <input
               type="hidden"
               name="paid"
-              value={o.paid || pay === "Verified" ? "on" : "off"}
+              value={o.paid ? "on" : "off"}
             />
             <input
               type="hidden"
               name="rejected"
-              value={pay === "Rejected" ? "on" : "off"}
+              value={o.rejected ? "on" : "off"}
             />
-            <div className="pair">
-              <button
-                type="button"
-                className="primary"
-                onClick={() => setPay("Verified")}
-                disabled={
-                  o.paid || (o.status === "Cancelled" && (!o.proofAt || o.rejected)) || (!!o.method && o.method !== "COD" && !o.proofAt)
-                }
-              >
-                <Check aria-hidden="true" /> Verify Payment
-              </button>
-              <button
-                type="button"
-                className="danger"
-                onClick={() => setPay("Rejected")}
-                disabled={o.paid || !o.proofAt || (o.status === "Cancelled" && o.rejected)}
-              >
-                <X aria-hidden="true" /> Reject
-              </button>
-            </div>
-            {pay !== payment(o) && (
-              <p>Save changes to confirm payment status.</p>
-            )}
+            {!o.paid && (o.proofAt || o.method==="COD" || !o.method) && (o.status!=="Cancelled" || (o.proofAt && !o.rejected)) && <>
+              <div className="pair">
+                <button type="button" className="primary" disabled={dirty} onClick={()=>showReview("verify")}>
+                  <Check aria-hidden="true"/> Verify Payment
+                </button>
+                {o.proofAt && <button type="button" className="danger" disabled={dirty} onClick={()=>showReview("reject")}>
+                  <X aria-hidden="true"/> {o.rejected?"Edit reason":"Reject"}
+                </button>}
+              </div>
+              {dirty && <p>Save your order changes before reviewing payment.</p>}
+            </>}
+            {o.rejected && <div className="proofReview">
+              <strong><MessageSquareText size={18}/>Message to customer</strong>
+              <p>{o.rejectionReason || "No customer message was saved for this rejection."}</p>
+            </div>}
           </section>
           <section className="box internal">
             <h2>Update order</h2>
@@ -415,9 +476,9 @@ export function OrderDetail({
               />
             </label>
             <label>
-              Reason for change{pay === "Rejected" && !o.rejected ? " *" : " (optional)"}
-              <input name="reason" maxLength={500} minLength={3} required={pay === "Rejected" && !o.rejected}
-                placeholder="Recorded in order history" />
+              Internal reason for change (optional)
+              <input name="reason" readOnly={o.status==="Cancelled"} maxLength={500} minLength={3}
+                placeholder="For staff order history only" />
             </label>
             <label>
               Internal note
@@ -429,7 +490,6 @@ export function OrderDetail({
                 placeholder="Visible to staff only..."
               />
             </label>
-            <button disabled={!!pending || (o.status === "Cancelled" && pay === payment(o))} className="sand">{pending === "order" ? "Updating…" : "Save Changes"}</button>
           </section>
           <section className="box">
             <h2>Customer & delivery</h2>

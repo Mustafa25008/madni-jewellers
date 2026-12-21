@@ -95,15 +95,16 @@ export function Panel({
   const [listBusy] = listTransition;
   const [saving, startSave] = useExclusiveTransition();
   const [operation, setOperation] = useState("");
+  const [orderDirty,setOrderDirty] = useState(false);
   const [preparing, setPreparing] = useState(false);
   function submit(e: FormEvent<HTMLDivElement>) {
     const form = e.target;
     if (!(form instanceof HTMLFormElement) || !form.hasAttribute("data-panel-save")) return;
     e.preventDefault();
-    if (saving || preparing) return;
+    if (saving || preparing || (form.id==="order" && !orderDirty)) return;
     const button = (e.nativeEvent as SubmitEvent).submitter;
     const body = new FormData(form, button);
-    setOperation(String(body.get("override") || body.get("action")));
+    setOperation(String(body.get("action")));
     startSave(async () => { await staffAction(body); });
   }
   const pending = saving ? operation : "";
@@ -253,15 +254,9 @@ export function Panel({
               <>
                 <button onClick={() => window.print()}>Print Invoice</button>
                 <OrderRequests order={order} staff header disabled={saving} />
-                {order.status === "Pending" && (
-                  <button
-                    disabled={saving}
-                    form="order"
-                    name="override"
-                    value="Processing"
-                    className="primary"
-                  >
-                    {pending === "Processing" ? "Updating…" : "Mark as Processing"}
+                {order.status !== "Cancelled" && (
+                  <button disabled={saving || !orderDirty} form="order" className="primary">
+                    {saving && orderDirty ? "Saving…" : "Save changes"}
                   </button>
                 )}
               </>
@@ -288,7 +283,8 @@ export function Panel({
         {editing ? (
           <Editor saving={saving} requestId={requestId} onPreparing={setPreparing} item={item} page={page} rate={data.rate?.value} />
         ) : order ? (
-          <OrderDetail pending={pending}
+          <OrderDetail key={[order._id,order.proofAt,order.rejected,order.rejectionReason,order.paid].join(":")} pending={pending}
+            dirty={orderDirty} setDirty={setOrderDirty}
             order={order}
             tab={tab}
             page={page}

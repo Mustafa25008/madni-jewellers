@@ -1,6 +1,6 @@
 import { Profile } from "./profile";
 import Link from "next/link";
-import { Check, CheckCircle } from "lucide-react";
+import { Check, CheckCircle, FileWarning, ArrowRight } from "lucide-react";
 import type { Product } from "../lib/catalog";
 import type { Shopper } from "../lib/shopper";
 import { money } from "../lib/bag";
@@ -20,6 +20,7 @@ export type StoreOrder = {
   method?: string;
   proofAt?: string;
   rejected?: boolean;
+  rejectionReason?: string;
   paid: boolean;
   paidAt?: string;
   refunded?: number;
@@ -45,13 +46,28 @@ function payment(o: StoreOrder) {
     : o.status === "Cancelled"
       ? "Cancelled"
       : o.rejected
-        ? "Proof rejected — upload a new receipt"
+        ? "Proof rejected"
         : o.proofAt
           ? "Pending verification"
           : o.method && o.method !== "COD"
             ? "Awaiting payment"
             : "Pay on delivery";
 }
+function ProofNotice({order, compact=false}:{order:StoreOrder;compact?:boolean}) {
+  if (!order.rejected || order.paid) return null;
+  const canUpload = order.status !== "Cancelled" && order.method && order.method !== "COD";
+  return <div className="proofNotice">
+    <FileWarning aria-hidden="true" size={22}/>
+    <div>
+      <strong>Payment proof rejected</strong>
+      <p>{order.rejectionReason || "We couldn’t verify this receipt. Contact the shop if you need help."}</p>
+      {canUpload && <Link href={(compact ? "/orders?order="+order.orderNumber : "")+"#replace-proof"}>
+        Upload a new receipt <ArrowRight size={16} aria-hidden="true"/>
+      </Link>}
+    </div>
+  </div>;
+}
+
 function Badge({ o }: { o: StoreOrder }) {
   return (
     <span className={"orderBadge " + o.status}>
@@ -130,6 +146,7 @@ export function Orders({
                     {o.status !== "Cancelled" && <Reorder items={o.items} />}
                   </div>
                 </div>
+                <ProofNotice order={o} compact/>
               </article>
             ))}
           </div>
@@ -181,7 +198,8 @@ export function OrderView({
         <p>
           Your order {o.orderNumber} was placed on {date(o.createdAt)}.
         </p>
-        {!o.paid && o.method && o.method !== "COD" && (
+        <ProofNotice order={o}/>
+        {!o.rejected && !o.paid && o.method && o.method !== "COD" && (
           <p className="guestNote">{payment(o)} · The shop will verify your transfer.</p>
         )}
         <div className="trio">
@@ -230,6 +248,7 @@ export function OrderView({
         </h1>
         <Invoice />
       </div>
+      <ProofNotice order={o}/>
       <section className="panel track">
         <h2>Order progress</h2>
         {o.status === "Cancelled" ? (

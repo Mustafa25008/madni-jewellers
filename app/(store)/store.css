@@ -1516,3 +1516,16 @@ html:has(.store dialog[open]) {
   .pieceLink small,.pieceLink h3 {margin-inline:10px}
   .pieceFooter .button {padding:0 4px;gap:5px}
 }
+
+.store .proofNotice {
+  border:1px solid #eccfc0; background:#fff7f0; border-radius:14px;
+  display:flex; align-items:flex-start; text-align:left; gap:12px;
+  padding:18px; margin:16px 0; font-size:14px; line-height:1.55; color:#903322;
+}
+.store .proofNotice > svg {flex:none}
+.store .proofNotice > div {min-width:0}
+.store .proofNotice p {margin:5px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;color:#594337}
+.store .proofNotice a {display:inline-flex;align-items:center;gap:7px;color:var(--green);font-weight:600;margin-top:10px}
+.store #replace-proof {scroll-margin-top:110px;border:1px solid var(--line)}
+.store #replace-proof h2 {margin:0}
+@media print {.store .proofNotice {display:none}}

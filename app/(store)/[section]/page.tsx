@@ -82,7 +82,7 @@ export default async function AccountPage({
           )}
           {order.proofAt && (
             <a className="button" target="_blank" rel="noreferrer" href={"/api/proofs/" + order._id}>
-              View payment proof
+              {order.rejected ? "View rejected receipt" : "View payment proof"}
             </a>
           )}
           {order.method &&
@@ -90,8 +90,9 @@ export default async function AccountPage({
             !order.paid &&
             order.status !== "Cancelled" &&
             (!order.proofAt || order.rejected) && (
-              <form action={submitProof} className="receipt-form">
+              <form id="replace-proof" action={submitProof} className="receipt-form">
                 <input type="hidden" name="order" value={order._id} />
+                {order.rejected && <h2>Replace payment proof</h2>}
                 <label>
                   Payment proof · JPEG, PNG or WebP up to 10 MB
                   <ProofInput name="image" />
@@ -101,7 +102,7 @@ export default async function AccountPage({
                   information.
                 </p>
                 <SubmitButton className="button" waiting="Uploading…">
-                  Upload payment proof
+                  {order.rejected ? "Submit for review" : "Upload payment proof"}
                 </SubmitButton>
               </form>
             )}
