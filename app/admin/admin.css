@@ -188,17 +188,23 @@
   text-decoration: none;
   font-weight: 500;
 }
-.admin-rail nav a:hover,
-.admin-rail nav a[aria-current] {
+@media (hover: hover) and (pointer: fine) {
+  .admin-rail nav a:not([aria-current="page"]):hover,
+  .admin-rail .profile:not(:has(.panelProfileLink[aria-current="page"])):has(.panelProfileLink:hover) {
+    background: #ffffff0d;
+  }
+}
+.admin-rail nav a[aria-current="page"],
+.admin-rail .profile:has(.panelProfileLink[aria-current="page"]) {
   background: #205a49;
   color: white;
 }
-.admin-rail nav a[aria-current] svg {
+.admin-rail nav a[aria-current="page"] svg {
   color: #f3d9a0;
 }
 .profile {
   margin-top: auto;
-  background: #164f40;
+  background: transparent;
   display: flex;
   align-items: center;
   padding: 12px;
@@ -916,6 +922,13 @@
   background: #061f19a1;
   backdrop-filter: blur(3px);
 }
+.customerDetails {margin:auto;overflow-wrap:anywhere}
+.customerIdentity {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px}
+.customerIdentity h2 {margin:0}
+.customerDetails dl {display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;margin:20px 0 0;padding-top:20px;border-top:1px solid var(--line)}
+.customerDetails dt {color:#726856}
+.customerDetails dd {margin:0;text-align:right;font-weight:500}
+.customerDetails dd:last-child {color:var(--green);font-weight:700}
 .staffDialog form {
   display: grid;
   gap: 16px;
@@ -959,59 +972,6 @@
   }
   .staffDialog input {
     font-size: 16px;
-  }
-}
-
-@container adminRecords (max-width: 880px) {
-  .teamList .mjTable {
-    border: 0;
-    background: transparent;
-  }
-  .teamList table,
-  .teamList tbody {
-    display: block;
-    white-space: normal;
-  }
-  .teamList thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-  .teamList tr {
-    display: block;
-    padding: 16px;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    background: white;
-    margin-bottom: 12px;
-  }
-  .teamList td {
-    display: block;
-    overflow-wrap: anywhere;
-    border: none;
-    padding: 5px 0;
-  }
-  .teamList td[data-title] {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .teamList td[data-title]:before {
-    content: attr(data-title);
-    color: var(--muted);
-  }
-  .teamList td:last-child {
-    border-top: 1px solid var(--line);
-    margin-top: 8px;
-    padding-top: 10px;
-  }
-  
-  .teamList .square {
-    width: 40px;
-    height: 40px;
   }
 }
 
@@ -1500,51 +1460,47 @@ html:has(.adminDrawer[open]) { overflow: hidden; }
 .mjTable :is(th,td) { overflow-wrap: normal; }
 .mjTable td[data-label="Email"], .mjTable .line, .teamList td:nth-child(2) { overflow-wrap: anywhere; }
 .mjTable :is(td[data-label="Price"],td[data-label="Total"],td[data-label="Amount"]) { white-space: nowrap; }
+/* All admin lists share one scroll region and a pinned identity column. */
 @container adminRecords (max-width: 880px) {
-  .mjTable td[data-label="Email"], .teamList td:nth-child(2) { max-width: none; }
-  .workspace .mjTable:not(.teamList .mjTable) {
-    background: transparent; border: none; overflow: visible;
+  .mjTable {
+    max-width:100%;
+    overflow-x:auto;
+    overscroll-behavior-x:contain;
+    scrollbar-width:thin;
+    scrollbar-color:#c6b89e #f8f5ee;
+    scroll-padding-inline-start: min(42cqi, 176px);
+    isolation:isolate;
   }
-  .mjTable:not(.teamList .mjTable) :is(table,tbody) { display: block; white-space: normal; }
-  .mjTable:not(.teamList .mjTable) thead {
-    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+  .mjTable table {width:max-content;min-width:100%;border-collapse:separate;border-spacing:0}
+  .workspace .mjTable :is(th,td) {
+    padding:11px 12px;
+    white-space:nowrap;
+    vertical-align:middle;
   }
-  .mjTable:not(.teamList .mjTable) tr {
-    display: grid; grid-template-columns: repeat(2,minmax(0,1fr));
-    gap: 14px 12px; padding: 16px; margin-bottom: 12px;
-    background: white; border: 1px solid var(--line); border-radius: 14px;
+  .mjTable th {font-size:11px}
+  .mjTable td {font-size:13px}
+  .mjTable .line {font-size:13px;gap:8px}
+  .mjTable .tools {gap:6px}
+  .mjTable .tools .square {width:42px;height:42px;flex:none}
+  .workspace .mjTable select {min-height:42px}
+  .mjTable .product-image {width:36px;height:36px}
+  .workspace .mjTable :is(th,td):first-child {
+    position:sticky;left:0;z-index:1;
+    box-shadow:1px 0 var(--line),5px 0 8px -6px #49321040;
+    max-width:min(42cqi,176px);
+    white-space:normal;overflow-wrap:anywhere;
   }
-  .mjTable:not(.teamList .mjTable) tr td {
-    display: block; padding: 0; border: 0; min-width: 0; white-space: normal;
-  }
-  .mjTable:not(.teamList .mjTable) td:first-child {
-    grid-column: 1/-1; font-size: 15px; color: var(--green);
-    border-bottom: 1px solid var(--line); padding-bottom: 12px;
-  }
-  .mjTable:not(.teamList .mjTable) td[data-label]:not(:first-child)::before {
-    content: attr(data-label); display: block; margin-bottom: 4px;
-    color: var(--muted); font-size: 11px; font-weight: 500;
-  }
-  .mjTable td.recordActions { grid-column: 1/-1; }
-  .mjTable td.recordActions .tools {
-    border-top: 1px solid var(--line); padding-top: 12px; justify-content: flex-end; gap: 10px;
-  }
-  .mjTable td.recordActions .square { width: 44px; height: 44px; }
-
-  .mjTable .tag { white-space: normal; max-width: 100%; }
-  .mjTable td[data-label="Email"] { grid-column: 1/-1; }
-  .dashboardGrid .mjTable tr { border: 0; padding: 12px 0; border-top: 1px solid var(--line); border-radius: 0; }
-  .dashboardGrid .mjTable { margin-bottom: 0; }
-  .mjTable td { overflow-wrap: anywhere; }
+  .mjTable td:first-child {background:white;color:var(--green)}
+  .mjTable tr:hover td:first-child {background:#fbfaf7}
+  .mjTable td:first-child .line {max-width:min(calc(42cqi - 24px),152px)}
+  .workspace .mjTable td:is([data-label="Customer"],[data-label="Category"],[data-label="Email"]),
+  .workspace .teamList td:nth-child(2) {white-space:normal;overflow-wrap:anywhere;max-width:24ch}
+  .workspace .mjTable td[data-label="Customer"]:first-child {max-width:min(42cqi,176px)}
 }
-@container adminRecords (min-width: 621px) and (max-width: 880px) {
-  .mjTable tbody, .mjTable:not(.teamList .mjTable) tbody {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0,1fr));
-    gap: 12px;
-  }
-  .mjTable tr { align-content: start; }
-  .mjTable tbody tr:only-child { grid-column: 1/-1; }
+@container adminRecords (max-width: 335px) {
+  .workspace .mjTable :is(th,td):first-child {position:static;box-shadow:none;max-width:160px}
+  .mjTable td:first-child .line {max-width:136px}
+  .mjTable {scroll-padding-inline-start:0}
 }
 @media screen and (max-width: 780px) {
   .filters:not(.orderFilters) label { flex: 1 1 140px; min-width: 0; }
@@ -1576,7 +1532,6 @@ html:has(.adminDrawer[open]) { overflow: hidden; }
 .filters label > span::after { content: ":"; }
 .filters label select { min-width: 0; text-overflow: ellipsis; }
 @media (min-width: 781px) {
-  .dashboardGrid .adminRecords { container-name: recentOrders; }
   .dashboardGrid .mjTable :is(th,td) { padding-inline: 7px; }
   .dashboardGrid .mjTable td { overflow-wrap: anywhere; }
 }
@@ -1598,11 +1553,6 @@ html:has(.adminDrawer[open]) { overflow: hidden; }
     padding: 0 17px 0 0; background-position: right center; font-size: 14px;
   }
   .productFilters label:focus-within { border-color: #987029; }
-}
-@container adminRecords (max-width: 340px) {
-  .mjTable td[data-label="Status"]:has(.orderStatus) { grid-column: 1/-1; }
-  .mjTable .productStatus { max-width: 100%; }
-  .mjTable td:has(.productStatus) .staffStatus { width: 100%; min-width: 0; font-size: 13px; }
 }
 
 .admin-area .proofReview {
@@ -1629,3 +1579,7 @@ html:has(.adminDrawer[open]) { overflow: hidden; }
 @media(max-width:480px){.staffDialog.receiptReview {padding:16px}.receiptReview .proofReview {padding:12px}}
 .admin-area .paymentHold {display:block;color:#794a14;background:#fdf4e4;border-radius:9px;padding:12px;line-height:1.5;font-size:13px}
 .admin-area .editorSelect select:disabled {background:#f6f3ee;cursor:not-allowed;color:#716658}
+
+.panelProfileLink {display:flex;align-items:center;gap:10px;min-width:0;flex:1;color:inherit}
+.panelProfileLink:hover,.panelProfileLink[aria-current] {text-decoration:none}
+.panelPortrait {display:block;width:36px;height:36px;border-radius:50%;object-fit:cover}

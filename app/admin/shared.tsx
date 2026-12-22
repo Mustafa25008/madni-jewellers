@@ -51,6 +51,7 @@ export type Data = {
   products: Item[];
   orders: Order[];
   customers: (Contact & {
+    photoId?: string;
     phone?: string;
     orders: number;
     spent: number;
@@ -59,7 +60,8 @@ export type Data = {
   inquiries: (import("../../components/inquiries").InquiryRow & { customer?: Contact })[];
   counts: Record<string, number>;
   limit: number;
-  staff?: { name: string; role: "admin" | "staff" };
+  profile?: import("../../lib/shopper").Shopper;
+  staff?: { avatar?:string; name: string; role: "admin" | "staff" };
   team?: import("./team").TeamData;
   pending: number;
   unpaid: number;
@@ -156,12 +158,12 @@ export function Table({
 }) {
   return (
     <div className="adminRecords">
-      <div className="mjTable">
+      <div className="mjTable" role="region" aria-label={columns.join(", ")} tabIndex={0}>
         <table>
           <thead>
             <tr>
               {columns.map((x) => (
-                <th key={x}>{x}</th>
+                <th key={x} scope="col">{x}</th>
               ))}
             </tr>
           </thead>

@@ -1,4 +1,5 @@
 "use client";
+import {Avatar} from "./avatar";
 import { AdminNavigation, Brand } from "./navigation";
 import {ChatBadge} from "../../components/chat-badge";
 import Link from "next/link";
@@ -27,6 +28,7 @@ import { Skeleton } from "../../components/loading";
 
 const loading = () => <Skeleton />;
 const Dashboard = dynamic(() => import("./overview").then(m => m.Dashboard), { loading });
+const Profile=dynamic(()=>import("../../components/profile").then(m=>m.Profile),{loading});
 const Chat=dynamic(()=>import("../../components/chat").then(m=>m.Chat),{loading});
 const Lists = dynamic(() => import("./lists").then(m => m.Lists), { loading });
 const Receiving = dynamic(() => import("./receiving").then(m => m.Receiving), { loading });
@@ -79,6 +81,7 @@ const sections = [
     Landmark,
     "Manage where customers send payments for their orders.",
   ],
+  ["profile","My profile",User,""],
 ] as const;
 export function Panel({
   data,
@@ -158,7 +161,7 @@ export function Panel({
         </Link>
         <small>ADMIN PANEL</small>
         <nav aria-label="Admin navigation">
-          {sections.map(([key, title, Icon]) => (
+          {sections.filter(([key])=>key!=="profile").map(([key, title, Icon]) => (
             <Link
               prefetch={false}
               key={key}
@@ -172,13 +175,15 @@ export function Panel({
         </nav>
         <form action={logout} className="profile">
           <input type="hidden" name="area" value="admin" />
-          <b>MJ</b>
+          <Link className="panelProfileLink" href="/admin?tab=profile" title="My profile" aria-current={tab==="profile"?"page":undefined}>
+          <Avatar src={data.staff?.avatar?"/api/avatar?v="+data.staff.avatar:undefined} fallback={name.slice(0,1).toUpperCase()}/>
           <div>
             {name}
             <span>
               {data.staff?.role === "admin" ? "Owner / Admin" : "Staff"}
             </span>
           </div>
+          </Link>
           <SubmitButton disabled={saving || listBusy} waiting="…" aria-label="Sign out" title="Sign out">
             <LogOut />
           </SubmitButton>
@@ -287,7 +292,7 @@ export function Panel({
             page={page}
             products={data.products}
           />
-        ) : tab==="inquiries"?(<Chat staff rate={data.rate?.value} customer={/^[a-f0-9]{64}$/.test(params.thread)?params.thread:""}/>): tab === "staff" ? (
+        ) : tab==="profile" && data.profile ? <Profile user={data.profile} panel/> : tab==="inquiries"?(<Chat staff rate={data.rate?.value} customer={/^[a-f0-9]{64}$/.test(params.thread)?params.thread:""}/>): tab === "staff" ? (
           <Team transition={listTransition}
             data={data.team}
             adding={adding}

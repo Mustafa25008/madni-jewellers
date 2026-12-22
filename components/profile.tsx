@@ -17,7 +17,7 @@ const messages = {
 };
 type Task=keyof typeof messages;
 
-export function Profile({user}:{user:Shopper}){
+export function Profile({user,panel=false}:{user:Shopper;panel?:boolean}){
   const [pending,setPending]=useState<Task|null>(null);
   const [dirty,setDirty]=useState(false);
   const [hasAddressInput,setHasAddressInput]=useState(false);
@@ -55,7 +55,7 @@ export function Profile({user}:{user:Shopper}){
     return <button className="button" disabled={!!pending || (task==="details" && !dirty)}>{pending===task?"Saving…":title}</button>
   }
   return <div className="profilePage">
-    <h1>My profile</h1>
+    {!panel&&<h1>My profile</h1>}
     <div className="profileHero">
       <div className="portrait">{user.avatar?<img className="userPhoto" src={"/api/avatar?v="+user.avatar} alt="Profile"/>:user.name.slice(0,1).toUpperCase()}</div>
       <div><h2>{user.name}</h2><p>{user.email}</p>
@@ -79,7 +79,7 @@ export function Profile({user}:{user:Shopper}){
     <form key={JSON.stringify([user.name,user.phone,user.shipping])} className="panel" inert={pending==="details"} onSubmit={handle("details")} onChange={e=>{
       const fields=new FormData(e.currentTarget);
       setHasAddressInput(["address","city","province","postal"].some(key=>!!fields.get(key)));
-      const saved={name:user.name,phone:user.phone??"",address:"",city:"",province:"",postal:"",...user.shipping};
+      const saved={name:user.name,phone:user.phone??"",address:"",city:"",province:"",postal:"",...(panel?{}:user.shipping)};
       setDirty(Object.entries(saved).some(([key,value])=>String(fields.get(key)??"").trim()!==(value??"")));
     }}>
       <h2><UserRound/>Personal details</h2>
@@ -87,10 +87,10 @@ export function Profile({user}:{user:Shopper}){
         <label>Full name<input name="name" autoComplete="name" required maxLength={100} pattern={namePattern} defaultValue={user.name}/></label>
         <label>Mobile number<input name="phone" type="tel" autoComplete="tel" required maxLength={18} pattern={mobilePattern} placeholder="03XXXXXXXXX" defaultValue={user.phone??""}/></label>
       </div>
-      <h2 className="deliveryHeading"><MapPin/>Delivery address</h2>
+      {!panel&&<><h2 className="deliveryHeading"><MapPin/>Delivery address</h2>
       <p>{user.shipping ? "Use this address at checkout or enter a different one for any order." : "Optional. Save an address for faster checkout."}</p>
       <AddressFields key={JSON.stringify(user.shipping)} value={user.shipping}
-        required={!!user.shipping || hasAddressInput}/>
+        required={!!user.shipping || hasAddressInput}/></>}
       <div className="profileButtons">{save("details","Save changes")}</div>
     </form>
     <details className="panel">

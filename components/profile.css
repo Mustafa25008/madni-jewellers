@@ -1,11 +1,11 @@
-.profilePage,.profilePage form,.store .profilePage form.panel {
+.profilePage,.profilePage form,:is(.store,.admin-area) .profilePage form.panel {
   display:grid; grid-template-columns:minmax(0,1fr); gap:18px; margin:0; max-width:none; min-width:0;
 }
-.store .profilePage {margin-bottom:24px;align-content:start}
-.store .profilePage :is(h1,h2,p) {margin:0}
-.store .profilePage p {font-size:14px;color:#726856}
+:is(.store,.admin-area) .profilePage {margin-bottom:24px;align-content:start}
+:is(.store,.admin-area) .profilePage :is(h1,h2,p) {margin:0}
+:is(.store,.admin-area) .profilePage p {font-size:14px;color:#726856}
 .profilePage :is(h2,summary),.profileButtons,.profileButtons button,.profileHero {display:flex; align-items:center;gap:10px}
-.store .profilePage :is(h2,summary) {line-height:1.4;font-size:18px;font-weight:600;color:var(--green)}
+:is(.store,.admin-area) .profilePage :is(h2,summary) {line-height:1.4;font-size:18px;font-weight:600;color:var(--green)}
 .profilePage summary {cursor:pointer;list-style:none}
 .profilePage summary svg:last-child {margin-left:auto}
 .profilePage details[open] summary svg:last-child {transform:rotate(180deg)}
@@ -14,23 +14,33 @@
 .profilePage label {display:grid;gap:8px;min-width:0}
 .profilePage input,.profilePage select {width:100%;min-width:0}
 .profileButtons {flex-wrap:wrap}
-.store .profileButtons button {min-height:42px;padding:10px 18px;font-size:14px}
+:is(.store,.admin-area) .profileButtons button {min-height:42px;padding:10px 18px;font-size:14px}
 .profileHero {background:linear-gradient(115deg,#0c392e,#1b5545);border-radius:16px;padding:28px;gap:24px;color:white;overflow-wrap:anywhere}
-.store .profileHero h2 {color:#fff;font:600 30px/1.2 var(--serif)}
-.store .profileHero p,.profileHero small {color:#e5eee9}
+:is(.store,.admin-area) .profileHero h2 {color:#fff;font:600 30px/1.2 var(--serif)}
+:is(.store,.admin-area) .profileHero p,.profileHero small {color:#e5eee9}
 .profileHero .profileButtons {margin:16px 0 6px;color:var(--green)}
 .profileHero .profileButtons button:first-of-type {background:#f6e7c5}
 .portrait {width:104px;aspect-ratio:1;flex:none;display:grid;place-items:center;border-radius:50%;background:#f6e7c5;color:var(--green);font:600 42px var(--serif);border:3px solid #e3c17f;overflow:hidden}
 @media(max-width:600px){
-  .profileHero {flex-direction:column;align-items:flex-start;padding:20px;gap:14px}
+  .profileHero {flex-direction:column;align-items:center;padding:20px;gap:14px}
+  .profileHero > div:last-child {width:100%;text-align:center}
+  :is(.store,.admin-area) .profileHero h2 {justify-content:center}
   .portrait {width:76px}
-  .store .profileButtons button {padding:10px 12px}
+  :is(.store,.admin-area) .profileButtons button {padding:10px 12px}
 }
 
 .profilePage .deliveryHeading {border-top:1px solid #e8dfd1;padding-top:22px}
 
-.store .profilePage .removeDialog h2 {font:600 24px/1.3 var(--serif); color:var(--green);margin:14px 0 8px}
-.store .profilePage .removeDialog p {color:#675e51;line-height:1.6}
-.store .profilePage .removeDialog button:first-of-type {background:white}
-.store .profilePage .removeDialog button:last-child {background:#ab3028;color:white;border-color:transparent}
+:is(.store,.admin-area) .profilePage .removeDialog h2 {font:600 24px/1.3 var(--serif); color:var(--green);margin:14px 0 8px}
+:is(.store,.admin-area) .profilePage .removeDialog p {color:#675e51;line-height:1.6}
+:is(.store,.admin-area) .profilePage .removeDialog button:first-of-type {background:white}
+:is(.store,.admin-area) .profilePage .removeDialog button:last-child {background:#ab3028;color:white;border-color:transparent}
 .profilePage .button:disabled {cursor:not-allowed}
+
+.admin-area .profilePage .panel {background:white;padding:clamp(16px,3vw,26px);border:1px solid #eadfce;border-radius:16px}
+.admin-area .profilePage .duo {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px}
+.admin-area .profilePage .button {background:var(--green);color:white}
+.admin-area .profileHero .userPhoto {width:100%;height:100%;object-fit:cover}
+.admin-area .profileHero .portrait {grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+.admin-area .profileHero .profileButtons>button:first-of-type {background:#f6e7c5;color:var(--green)}
+@media(max-width:600px){.admin-area .profileHero .profileButtons {justify-content:center}}

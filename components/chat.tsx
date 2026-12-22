@@ -3,6 +3,7 @@ import {useCallback,useEffect,useRef,useState, type FormEvent} from "react";
 import Link from "next/link";
 import {ArrowLeft,Check,CheckCheck,FileText,Gem,ImageOff,Paperclip,Send,X} from "lucide-react";
 import {sendChat} from "./chat-actions";
+import {messageParts} from "../lib/chat-links";
 import {checkImage,imageTypes} from "../lib/images";
 import {money} from "../lib/bag";
 import {toast} from "./feedback";
@@ -151,11 +152,14 @@ export function Chat({staff=false,rate,order,customer=""}:{customer?:string;staf
  </div></div>;
  return <div className={staff?"mc mcStaff":"mc"}>
  <div className="mcRoom">
- <div className="mcHead">
- {staff&&<Link className="mcBack" href="/admin?tab=inquiries" replace aria-label="Back to inquiries"><ArrowLeft/></Link>}
- <Avatar person={active}/><div><strong>{staff?active?.name??(data?"Conversation unavailable":"Loading…"):"Madni Jeweller"}</strong>{typing&&<small>Typing…</small>}</div>
- {staff?<button className="mcAction" disabled={busy} onClick={()=>setQuote(null)}><FileText size={16}/>New quote</button>:<Link className="mcAction" href="/custom">Custom order</Link>}
- </div>
+ {!staff?<div className="mcHead mcTitle">
+  <h1>My Inquiries</h1>
+  <Link className="mcAction" href="/custom">Custom order</Link>
+ </div>:<div className="mcHead">
+ <Link className="mcBack" href="/admin?tab=inquiries" replace aria-label="Back to inquiries"><ArrowLeft/></Link>
+ <Avatar person={active}/><div><strong>{active?.name??(data?"Conversation unavailable":"Loading…")}</strong></div>
+ <button className="mcAction" disabled={busy} onClick={()=>setQuote(null)}><FileText size={16}/>New quote</button>
+ </div>}
  <div ref={scroll} className="mcHistory" role="log" aria-label="Messages">
  {error&&<button className="mcAction" onClick={()=>refresh()}>Reconnect</button>}
  {data?.more&&rows.length>0&&<button className="mcAction" disabled={older} onClick={()=>{setOlder(true);void refresh(Date.parse(rows[0].events.at)+"."+rows[0]._id+"."+rows[0].part).finally(()=>setOlder(false))}}>Earlier messages</button>}
@@ -176,7 +180,9 @@ export function Chat({staff=false,rate,order,customer=""}:{customer?:string;staf
   {ev.photo&&<><a href={photo} target="_blank" rel="noreferrer"><img loading="lazy" src={photo+"?thumb=1"} alt="Attached image"/></a>
   {staff&&<button className="mcLink" disabled={busy} onClick={()=>submit(params({op:"hold",id:m._id,hold:String(!ev.hold)}))}>{ev.hold?"Release image hold":"Keep for dispute"}</button>}</>}
   {ev.expired&&<span><ImageOff size={15}/> Image expired</span>}
-  {ev.text&&<p>{ev.text}</p>}
+  {ev.text&&<p dir="auto">{messageParts(ev.text).map(({text,href},index)=>
+    href ? <a key={index} className="mcUrl" href={href} target="_blank" rel="noopener noreferrer ugc" dir="ltr">{text}</a> : text
+  )}</p>}
   {ev.total&&<><dl>{[["Gold",ev.total-(ev.charges||0)-(ev.extras||0)],["Making",ev.charges||0],["Extras",ev.extras||0],["Total",ev.total]].map(([k,v])=><div key={k}><dt>{k}</dt><dd>{money(Number(v))}</dd></div>)}</dl>
   {ev.replaced?<small>Replaced</small>:ev.accepted?null:<>
   {ev.expires&&<small>{expired?"Expired":"Valid until "+new Date(ev.expires).toLocaleString("en-GB")}</small>}

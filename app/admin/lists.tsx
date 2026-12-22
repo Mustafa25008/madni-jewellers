@@ -1,8 +1,8 @@
-
+import {Avatar} from "./avatar";
 import Link from "next/link";
 import { useExclusiveTransition } from "../../components/submission";
 import { useState, useRef, useEffect, startTransition } from "react";
-import { Eye, Pencil, Search, Trash2, ChevronDown } from "lucide-react";
+import { Eye, Pencil, Search, Trash2, ChevronDown, X } from "lucide-react";
 import { ProductImage } from "../../components/product-image";
 import {
   Data,
@@ -101,6 +101,10 @@ export function Lists({
   }>());
   const setStatusError = (message:string) => notify(message,true);
   const dialog = useRef<HTMLDialogElement>(null);
+  const customerDialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (customer) customerDialog.current?.showModal();
+  }, [customer]);
   useEffect(() => {
     if (target) dialog.current?.showModal();
   }, [target]);
@@ -249,18 +253,15 @@ export function Lists({
           ],
           key: c.email,
           icon: (
-            <b className="avatar">
-              {c.name
-                .split(" ")
-                .map((s) => s[0])
-                .join("")
-                .slice(0, 2)}
-            </b>
+            <Avatar className="avatar" src={c.photoId?"/api/avatar?customer="+c.photoId:undefined}
+              fallback={c.name.split(" ").map(s=>s[0]).join("").slice(0,2)}/>
           ),
           actions: (
             <button
               className="square"
               aria-label={"View " + c.name}
+              type="button"
+              aria-haspopup="dialog"
               onClick={() => view(c)}
             >
               <Eye />
@@ -456,16 +457,23 @@ export function Lists({
         ))}
       </div>
       {customer && (
-        <section className="box">
-          <button className="view" onClick={() => view(undefined)}>
-            Close
-          </button>
-          <h2>{customer.name}</h2>
-          <p>
-            {customer.email} · {customer.phone}
-          </p>
-          {customer.orders} orders · {money(customer.spent)} paid
-        </section>
+        <dialog className="staffDialog customerDetails" ref={customerDialog}
+          aria-labelledby="customerName" onClose={() => view(undefined)}>
+          <div className="customerIdentity">
+            <Avatar className="avatar" src={customer.photoId?"/api/avatar?customer="+customer.photoId:undefined}
+              fallback={customer.name.split(" ").map(s=>s[0]).join("").slice(0,2)}/>
+            <h2 id="customerName">{customer.name}</h2>
+            <button type="button" className="square" aria-label="Close customer details"
+              onClick={() => customerDialog.current?.close()}><X/></button>
+          </div>
+          <dl>
+            <dt>Email</dt><dd>{customer.email}</dd>
+            <dt>Phone</dt><dd>{customer.phone || "—"}</dd>
+            <dt>Joined</dt><dd>{date(customer.createdAt)}</dd>
+            <dt>Orders</dt><dd>{customer.orders}</dd>
+            <dt>Total paid</dt><dd>{money(customer.spent)}</dd>
+          </dl>
+        </dialog>
       )}
       {error && !target && <p role="alert">{error}</p>}
       {target && (

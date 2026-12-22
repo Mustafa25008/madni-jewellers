@@ -45,7 +45,7 @@ export default async function AccountPage({
   if (!token && !signup && !login) redirect(`/login?next=${section}`);
 
   if (signup || login) return <AuthPage signup={signup} next={next} error={query.error} />;
-  if(section==="inquiries")return <section className="container storePage chatPage"><h1>My Inquiries</h1><Chat key={chatPath} order={chatPath.includes("?")?query.order:undefined}/></section>;
+  if(section==="inquiries")return <section className="container storePage chatPage"><Chat key={chatPath} order={chatPath.includes("?")?query.order:undefined}/></section>;
   if(section==="custom")return <InquiryPage query={query}/>;
   const user = await shopper();
   if (section === "orders") {

@@ -7,7 +7,7 @@ import { Panel } from "./panel";
 import { PanelLogin } from "./login";
 import Loading from "./loading";
 
-const tabs = ["dashboard","products","orders","payments","customers","inquiries","staff","receiving"];
+const tabs = ["dashboard","products","orders","payments","customers","inquiries","staff","receiving","profile"];
 type Params = Record<string, string>;
 
 export default async function Admin({ searchParams }: { searchParams: Promise<Params> }) {
