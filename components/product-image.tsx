@@ -24,7 +24,7 @@ export function ProductImage({
   width = 1000,
   sizes,
 }: {
-  product: Product;
+  product: Pick<Product,"name"|"imageUrl">;
   priority?: boolean;
   width?: number;
   sizes?: string;

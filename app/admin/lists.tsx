@@ -2,7 +2,8 @@ import {Avatar} from "./avatar";
 import Link from "next/link";
 import { useExclusiveTransition } from "../../components/submission";
 import { useState, useRef, useEffect, startTransition } from "react";
-import { Eye, Pencil, Search, Trash2, ChevronDown, X } from "lucide-react";
+import { Eye, Pencil, Search, Trash2, ChevronDown } from "lucide-react";
+import {RecordDialog} from "./record-dialog";
 import { ProductImage } from "../../components/product-image";
 import {
   Data,
@@ -100,10 +101,6 @@ export function Lists({
   }>());
   const setStatusError = (message:string) => notify(message,true);
   const dialog = useRef<HTMLDialogElement>(null);
-  const customerDialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    if (customer) customerDialog.current?.showModal();
-  }, [customer]);
   useEffect(() => {
     if (target) dialog.current?.showModal();
   }, [target]);
@@ -456,15 +453,10 @@ export function Lists({
         ))}
       </div>
       {customer && (
-        <dialog className="staffDialog customerDetails" ref={customerDialog}
-          aria-labelledby="customerName" onClose={() => view(undefined)}>
-          <div className="customerIdentity">
+        <RecordDialog name={customer.name} close={()=>view(undefined)} icon={
             <Avatar className="avatar" src={customer.photoId?"/api/avatar?customer="+customer.photoId:undefined}
               fallback={customer.name.split(" ").map(s=>s[0]).join("").slice(0,2)}/>
-            <h2 id="customerName">{customer.name}</h2>
-            <button type="button" className="square" aria-label="Close customer details"
-              onClick={() => customerDialog.current?.close()}><X/></button>
-          </div>
+        }>
           <dl>
             <dt>Email</dt><dd>{customer.email}</dd>
             <dt>Phone</dt><dd>{customer.phone || "—"}</dd>
@@ -472,7 +464,7 @@ export function Lists({
             <dt>Orders</dt><dd>{customer.orders}</dd>
             <dt>Total paid</dt><dd>{money(customer.spent)}</dd>
           </dl>
-        </dialog>
+        </RecordDialog>
       )}
       {error && !target && <p role="alert">{error}</p>}
       {target && (

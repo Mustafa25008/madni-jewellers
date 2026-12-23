@@ -7,7 +7,7 @@ import {
   Bell,
   ChevronDown,
   Users,
-  Landmark,
+  Landmark, Tags,
   LayoutDashboard,
   Gem,
   Package,
@@ -32,6 +32,7 @@ const Profile=dynamic(()=>import("../../components/profile").then(m=>m.Profile),
 const Chat=dynamic(()=>import("../../components/chat").then(m=>m.Chat),{loading});
 const Lists = dynamic(() => import("./lists").then(m => m.Lists), { loading });
 const Receiving = dynamic(() => import("./receiving").then(m => m.Receiving), { loading });
+const Categories = dynamic(()=>import("./categories").then(m=>m.Categories),{loading});
 const Team = dynamic(() => import("./team").then(m => m.Team), { loading });
 const Editor = dynamic(() => import("./details").then(m => m.Editor), { loading });
 const OrderDetail = dynamic(() => import("./details").then(m => m.OrderDetail), { loading });
@@ -50,6 +51,7 @@ const sections = [
     Gem,
     "Manage your jewellery catalogue and pricing.",
   ],
+  ["categories","Categories",Tags,""],
   [
     "orders",
     "Orders",
@@ -161,7 +163,7 @@ export function Panel({
         </Link>
         <small>ADMIN PANEL</small>
         <nav aria-label="Admin navigation">
-          {sections.filter(([key])=>key!=="profile").map(([key, title, Icon]) => (
+          {sections.filter(([key])=>key!=="profile" && (key!=="categories" || data.staff?.role==="admin")).map(([key, title, Icon]) => (
             <Link
               prefetch={false}
               key={key}
@@ -243,6 +245,8 @@ export function Panel({
                   {preparing ? "Preparing photos…" : saving ? item ? "Updating…" : "Saving…" : item ? "Save changes" : "Save product"}
                 </button>
               </>
+            ) : tab==="categories" ? (
+              <button className="primary" onClick={()=>setAdding(true)}><Plus/> Add Category</button>
             ) : tab === "staff" && data.team?.admin ? (
               <button disabled={listBusy} className="primary" onClick={() => setAdding(true)}>
                 <Plus /> Add Staff
@@ -283,7 +287,7 @@ export function Panel({
           <p role="alert">Product saved. Some photos could not be deleted from Cloudinary. Cleanup will retry automatically.</p>
         ) : null}
         {editing ? (
-          <Editor saving={saving} requestId={requestId} onPreparing={setPreparing} item={item} page={page} rate={data.rate?.value} />
+          <Editor categories={data.categories?.map(c=>c.name)??[]} saving={saving} requestId={requestId} onPreparing={setPreparing} item={item} page={page} rate={data.rate?.value} />
         ) : order ? (
           <OrderDetail key={[order._id,order.proofAt,order.rejected,order.rejectionReason,order.paid].join(":")} pending={pending}
             dirty={orderDirty} setDirty={setOrderDirty}
@@ -292,7 +296,7 @@ export function Panel({
             page={page}
             products={data.products}
           />
-        ) : tab==="profile" && data.profile ? <Profile user={data.profile} panel/> : tab==="inquiries"?(<Chat staff rate={data.rate?.value} customer={/^[a-f0-9]{64}$/.test(params.thread)?params.thread:""}/>): tab === "staff" ? (
+        ) : tab==="categories" ? <Categories rows={data.categories??[]} adding={adding} close={()=>setAdding(false)}/> : tab==="profile" && data.profile ? <Profile user={data.profile} panel/> : tab==="inquiries"?(<Chat staff rate={data.rate?.value} customer={/^[a-f0-9]{64}$/.test(params.thread)?params.thread:""}/>): tab === "staff" ? (
           <Team transition={listTransition}
             data={data.team}
             adding={adding}

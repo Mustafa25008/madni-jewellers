@@ -8,6 +8,7 @@ export function CategoryLoop({ children }: { children: ReactNode }) {
   useEffect(() => {
     const row = ref.current!;
     const links = Array.from(row.querySelectorAll("a"));
+    if(links.length<2)return;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     const controller = new AbortController();
     const { signal } = controller;
@@ -27,6 +28,7 @@ export function CategoryLoop({ children }: { children: ReactNode }) {
     const sizes = new ResizeObserver(() => {
       links.forEach(link => link.style.removeProperty("transform"));
       step = links[1].getBoundingClientRect().left - links[0].getBoundingClientRect().left;
+      if (step * (links.length-1) < row.clientWidth - 1) {step=0; position=0;}
       paint();
     });
     sizes.observe(row);
@@ -60,7 +62,7 @@ export function CategoryLoop({ children }: { children: ReactNode }) {
     }, { signal });
     row.addEventListener("focusout", () => queueMicrotask(playback), { signal });
     row.addEventListener("pointerdown", e => {
-      if (!e.isPrimary || e.button !== 0) return;
+      if (!step || !e.isPrimary || e.button !== 0) return;
       pointer = e.pointerId;
       start = e.clientX;
       origin = position;

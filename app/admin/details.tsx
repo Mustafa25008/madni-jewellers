@@ -18,14 +18,16 @@ import {
   weightOf,
 } from "./shared";
 
-const categories = ["Rings", "Necklaces", "Earrings", "Bangles", "Sets", "Bridal", "Chains", "Nosepin"];
+
 
 export function Editor({
+  categories,
   saving, requestId, onPreparing,
   item: p,
   page,
   rate,
 }: {
+  categories:string[];
   saving: boolean;
   requestId: string;
   onPreparing: (value: boolean) => void;
@@ -33,9 +35,6 @@ export function Editor({
   page: number;
   rate?: number;
 }) {
-  const [category, setCategory] = useState(
-    p?.category && !categories.includes(p.category) ? "custom" : p?.category ?? "",
-  );
   const [purity, setPurity] = useState(p ? purityOf(p) : "22K");
   const [weight, setWeight] = useState(
     p ? parseFloat(weightOf(p)) || "" : ("" as number | string),
@@ -76,32 +75,19 @@ export function Editor({
               <span>Category <span className="requiredMark" aria-hidden="true">*</span></span>
               <span className="editorSelect">
                 <select
-                  name={category === "custom" ? undefined : "category"}
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value)}
+                  name="category"
+                  defaultValue={p?.category??""}
                   required
                 >
                   <option value="" disabled>Select category</option>
                   {categories.map((c) => <option key={c}>{c}</option>)}
-                  <option value="custom">Other (custom)</option>
+
                 </select>
                 <ChevronDown aria-hidden="true" size={16} />
               </span>
             </label>
           </div>
-          {category === "custom" && (
-            <label>
-              <span>Custom category <span className="requiredMark" aria-hidden="true">*</span></span>
-              <input
-                name="category"
-                minLength={2}
-                pattern="\s*\S.*\S\s*"
-                defaultValue={p?.category && !categories.includes(p.category) ? p.category : ""}
-                required
-                maxLength={60}
-              />
-            </label>
-          )}
+
           <label>
             Description
             <textarea

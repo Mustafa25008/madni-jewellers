@@ -1,8 +1,8 @@
 import { backendGet } from "../../lib/backend";
 import Link from "next/link";
-import { Icon, categories } from "../../components/site";
+import { Icon } from "../../components/site";
 import { CategoryLoop } from "../../components/category-loop";
-import { getCollection } from "../../lib/store";
+import { getCollection, getCategories } from "../../lib/store";
 import { ProductGrid } from "../../components/product-card";
 import { ProductImage } from "../../components/product-image";
 
@@ -18,15 +18,17 @@ const benefits = [
 ];
 
 export default async function Home() {
-  const [collection, response] = await Promise.all([getCollection(), backendGet("/api/products/info/rate")]);
+  const [collection, categories, response] = await Promise.all([getCollection(), getCategories(), backendGet("/api/products/info/rate")]);
   const rate = response?.ok ? await response.json().catch(() => null) : null;
   const price = Number.isFinite(rate?.value) && rate.value > 0 ? Math.round(rate.value * 22 / 24) : null;
   const updated = new Date(rate?.updatedAt ?? "");
   const day = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Karachi", day:"numeric", month:"short", year:"numeric" });
   const stamp = Number.isFinite(updated.getTime()) ? day.format(updated) : "";
   const today = stamp === day.format(new Date());
-  const hero = collection.items.find((item) => item.imageUrl && item.category === "Necklaces");
-  const bridal = collection.items.find((item) => item.imageUrl && item.category === "Bridal");
+  const bridalName=categories.find(c=>c.original==="Bridal")?.name;
+  const necklaceName=categories.find(c=>c.original==="Necklaces")?.name;
+  const hero = collection.items.find((item) => item.imageUrl && item.category === necklaceName);
+  const bridal = collection.items.find((item) => item.imageUrl && item.category === bridalName);
   return (
     <>
       <section className="container hero">
@@ -41,8 +43,8 @@ export default async function Home() {
             <Link className="button" href="/catalog">
               Shop Collection <Icon name="Right" />
             </Link>
-            <Link className="button outline" href="/catalog?category=Bridal">
-              Explore Bridal
+            <Link className="button outline" href={bridalName?"/catalog?category="+encodeURIComponent(bridalName):"/custom"}>
+              {bridalName?"Explore "+bridalName:"Custom order"}
             </Link>
           </div>
           <div id="assurances" className="trust">
@@ -69,28 +71,28 @@ export default async function Home() {
           </div>
         </div>
       </section>
-      <section className="container section">
+      {categories.length>0 && <section className="container section">
         <small>Collections</small>
         <h2>Shop by category</h2>
-        <CategoryLoop>
-          {[...categories, "Nosepin"].map((name, index) => {
-            const piece = collection.items.find((item) => item.category === name && item.imageUrl);
+        <CategoryLoop key={JSON.stringify(categories.map(c=>c.name))}>
+          {categories.map(({name,imageUrl,fallbackUrl,count}, index) => {
+            const cover=imageUrl || fallbackUrl || collection.items.find(item=>item.category===name && item.imageUrl)?.imageUrl;
             return (
-              <Link href={`/catalog?category=${name}`} key={name} draggable={false}>
+              <Link href={`/catalog?category=${encodeURIComponent(name)}`} key={name} draggable={false}>
                 <div className={`tone${index}`}>
-                  {piece ? (
-                    <ProductImage product={piece} width={384} sizes="(max-width:760px) 28vw, 200px" />
+                  {cover ? (
+                    <ProductImage product={{name,imageUrl:cover}} width={384} sizes="(max-width:760px) 28vw, 200px" />
                   ) : (
                     <Icon name="Gem2" />
                   )}
                 </div>
                 {name === "Bridal" ? "Bridal Sets" : name}
-                <span>{collection.items.filter((item) => item.category === name).length} designs</span>
+                <span>{count ?? collection.items.filter((item) => item.category === name).length} designs</span>
               </Link>
             );
           })}
         </CategoryLoop>
-      </section>
+      </section>}
       <section className="container section">
         <small>Just in</small>
         <div className="row">

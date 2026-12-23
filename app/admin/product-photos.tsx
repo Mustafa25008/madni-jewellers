@@ -106,7 +106,7 @@ export function ProductPhotos({ item, onPreparing }: { item?: Item; onPreparing:
       {photos.map((photo, i) => <div className="photoTile" key={i}>
         {typeof photo === "string" ? <>
           <input type="hidden" name="image" value={photo} />
-          <ProductImage product={{name: "Product", slug: "", imageUrl: photo}} />
+          <ProductImage product={{name: "Product", imageUrl: photo}} />
         </> : <LocalPhoto file={photo} />}
         <button type="button" className="removePhoto" aria-label={"Remove photo " + (i + 1)}
           title="Remove photo" onClick={() => {

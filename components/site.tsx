@@ -4,7 +4,7 @@ import Link from "next/link";
 import { shopper } from "../lib/shopper";
 import { StoreControls, StoreMenu } from "./store-controls";
 
-export const categories = ["Necklaces", "Rings", "Bangles", "Earrings", "Bridal"];
+import { getCategories } from "../lib/store";
 
 export function Icon({ name }: { name: string }) {
   return <img src={`/icons/${name}.svg`} alt="" />;
@@ -19,7 +19,8 @@ export function Logo() {
 }
 
 export async function Header() {
-  const user = await shopper();
+  const [user,list] = await Promise.all([shopper(),getCategories()]);
+  const categories=list.filter(c=>["Necklaces","Rings","Bangles","Earrings","Bridal"].includes(c.original??"") && c.name.length<=14).map(c=>c.name);
   const links = <StoreLinks categories={categories} />;
   return (
     <header>
@@ -33,7 +34,8 @@ export async function Header() {
   );
 }
 
-export function Footer() {
+export async function Footer() {
+  const categories=(await getCategories()).map(c=>c.name);
   return (
     <footer>
       <div className="container">
@@ -45,7 +47,7 @@ export function Footer() {
           <div>
             <strong>Shop</strong>
             {categories.map((name) => (
-              <Link key={name} href={`/catalog?category=${name}`}>
+              <Link key={name} href={`/catalog?category=${encodeURIComponent(name)}`}>
                 {name}
               </Link>
             ))}

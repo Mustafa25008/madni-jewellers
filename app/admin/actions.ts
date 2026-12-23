@@ -167,3 +167,24 @@ export async function staffAction(form: FormData) {
     ? "cleanup" : form.get("id") ? "updated" : "created";
   return finish(destination + "&saved=" + saved, saved!=="1"?saved:action==="rate"?"rate":action==="refund"?"refund":"orderUpdate");
 }
+
+export async function saveCategory(form:FormData){
+  const token=(await cookies()).get("mj-session")?.value;
+  if(!token)return "Sign in again.";
+  const file=form.get("image");
+  let image:string|undefined;
+  if(file instanceof File && file.size){
+    const error=imageError(file);
+    if(error)return error;
+    image=Buffer.from(await file.arrayBuffer()).toString("base64");
+  }
+  const response=await backendGet("/api/account/staff/categories",{
+    operation:form.get("operation"),name:form.get("name"),id:form.get("id"),
+    revision:Number(form.get("revision")),image
+  },token);
+  if(response?.status===409)return (await response.json()).error as string;
+  if(!response?.ok)return response?.status===400?"Check the category name and image.":"Could not save the category. Please try again.";
+  updateTag("catalog");
+  revalidatePath("/","layout");
+  return "";
+}

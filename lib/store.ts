@@ -99,3 +99,10 @@ export async function getPiece(slug: string) {
   }
   return undefined;
 }
+
+type Category = {name:string; original?:string; imageUrl?:string; fallbackUrl?:string; count?:number};
+export async function getCategories():Promise<Category[]>{
+  const result=await backendGet("/api/products/info/categories");
+  const list=result?.ok?await result.json().catch(()=>null):null;
+  return Array.isArray(list)?list:["Necklaces","Rings","Bangles","Earrings","Bridal","Nosepin"].map(name=>({name,original:name}));
+}

@@ -48,6 +48,7 @@ export type Order = {
 };
 export type Data = {
   receiving?: import("../../components/receiving").ReceivingAccount[];
+  categories?: {id:string;name:string;imageUrl?:string;fallbackUrl?:string;count:number;revision:number}[];
   products: Item[];
   orders: Order[];
   customers: (Contact & {

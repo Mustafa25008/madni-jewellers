@@ -12,6 +12,7 @@ export function Shop(props: {
   preview: boolean;
   unavailable: boolean;
   category: string;
+  categoryNames: string[];
   saved: boolean;
 }) {
   const [items, setItems] = useState(props.items);
@@ -49,14 +50,14 @@ export function Shop(props: {
     if (location.hash === "#search") document.getElementById("search")?.focus();
   }, []);
   const all = items.filter((i) => !props.saved || favourites.includes(i.slug));
-  const names = Array.from(new Set([...all.map((i) => i.category || "Other"), ...categories]));
+  const names = Array.from(new Set([...props.categoryNames,...all.map((i) => i.category || "Other"), ...categories]));
   const results = all.filter(
     (p) =>
       (!categories.length || categories.includes(p.category || "Other")) &&
       (!purity || p.material?.startsWith(purity)) &&
       (!low || (p.price ?? 0) >= Number(low)) &&
       (!high || (p.price ?? Infinity) <= Number(high)) &&
-      p.name.toLowerCase().includes(query.toLowerCase().trim()),
+      [p.name,p.category].some(value=>value?.toLowerCase().includes(query.toLowerCase().trim())),
   );
   if (sort === "Newest") results.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
   if (sort.includes("price"))
