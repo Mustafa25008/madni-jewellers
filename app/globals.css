@@ -58,6 +58,16 @@ p {color:#6b645a;line-height:1.65;margin:12px 0 24px;overflow-wrap:anywhere}
 .categories > a {min-width:0;overflow-wrap:anywhere;outline-offset:-2px}
 .categories img {-webkit-user-drag:none}
 .categories div {aspect-ratio:1;border-radius:50%;margin-bottom:16px}
+@media (hover:hover) {
+  .categories > a:hover > div::after {
+    content:"";
+    position:absolute;
+    inset:0;
+    border-radius:inherit;
+    pointer-events:none;
+    box-shadow:inset 0 0 0 3px #a56c14,inset 0 0 16px 4px #ffc65e99;
+  }
+}
 .categories img {max-width:45%}
 .categories .tone1,.tone1 .product-image {background:linear-gradient(135deg,#f4ecdd,#d5b782)}
 .categories .tone2,.tone2 .product-image {background:linear-gradient(135deg,#fcf1df,#e1b978)}

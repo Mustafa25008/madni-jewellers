@@ -1393,7 +1393,8 @@ html:has(.store dialog[open]) {
   font-size:10px; line-height:1; background:#be892f; padding:0 4px;
 }
 .storeActions summary {
-  padding:5px 10px 5px 6px; gap:7px; background:white; border:1px solid var(--line);
+  padding:5px 10px 5px 6px; gap:7px; background:white; border:1px solid #a56c14;
+  box-shadow:inset 0 0 0 1px #a56c14, 0 0 7px #ffc65e66;
   border-radius:40px; color:#161b18; font-size:14px;
 }
 .storeActions summary::-webkit-details-marker { display:none; }
