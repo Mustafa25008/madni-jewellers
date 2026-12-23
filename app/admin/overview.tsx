@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { perTola, type GoldRates } from "../../lib/gold";
+import { useRef, useState } from "react";
 import Link from "next/link";
-import { Pencil } from "lucide-react";
+import { Info, Pencil } from "lucide-react";
 import {
   Data,
   day,
@@ -13,9 +14,77 @@ import {
 } from "./shared";
 import { staffAction } from "./actions";
 
+const karats = [22,21,18];
+function RateRows({rates,preview=false}:{rates?:GoldRates;preview?:boolean}){
+  return <>{(preview?karats:[24,...karats]).map(k=>
+    <div className="rate" key={k}>
+      {k}K Gold <strong>{rates?.value?money(perTola(rates,k+"K")):"—"}</strong>
+    </div>
+  )}</>;
+}
+
+function GoldRateEditor({rates,saving}:{rates?:GoldRates;saving:boolean}){
+  const dialog=useRef<HTMLDialogElement>(null);
+  const [draft,setDraft]=useState("");
+  const [auto,setAuto]=useState(true);
+  const [manual,setManual]=useState<Record<number,string>>({});
+  const [help,setHelp]=useState(false);
+  const value=Number(draft);
+  const validPrice=(v:number)=>Number.isSafeInteger(v)&&v>=1&&v<=1e9;
+  const valid=validPrice(value)&&(auto||karats.every(k=>validPrice(Number(manual[k]))));
+  const unchanged=rates && rates.value===value && auto===(rates.automatic!==false)
+    && (auto||karats.every(k=>Number(manual[k])===perTola(rates,k+"K")));
+  function open(){
+    setDraft(rates?.value?.toString()??"");
+    setAuto(rates?.automatic!==false);
+    setManual(rates?.automatic===false?Object.fromEntries(karats.map(k=>[k,String(perTola(rates,k+"K"))])):{});
+    setHelp(false);
+    dialog.current?.showModal();
+  }
+  return <>
+    <button type="button" className="goldBtn" disabled={saving} aria-haspopup="dialog" onClick={open}>
+      <Pencil/> Update Gold Rate
+    </button>
+    <dialog ref={dialog} className="staffDialog goldRateDialog" aria-labelledby="goldTitle"
+      onCancel={e=>{if(saving)e.preventDefault()}}>
+      <form data-panel-save className="goldRateForm" action={staffAction} aria-busy={saving}>
+        <h2 id="goldTitle">Update gold rate</h2>
+        <input type="hidden" name="action" value="rate"/>
+        <input type="hidden" name="mode" value={auto?"auto":"manual"}/>
+        <div className="rateEntry">
+          <div className="rateHeading">
+            <label htmlFor="gold24">24K gold per tola (PKR)</label>
+            <button type="button" aria-label="How rates are calculated" aria-expanded={help}
+              aria-controls="goldHelp" onClick={()=>setHelp(!help)}><Info size={18}/></button>
+          </div>
+          <small id="goldHelp" hidden={!help}>Multiply the 24K rate by 22, 21 or 18 and divide by 24. Each rate is rounded to the nearest rupee. For example, 22K = 24K rate × 22 ÷ 24.</small>
+          <input id="gold24" type="number" inputMode="numeric" name="rate" value={draft}
+            onChange={e=>setDraft(e.target.value)} min="1" max="1000000000" step="1" required readOnly={saving}/>
+        </div>
+        <label className="toggle">Auto-calculate other rates
+          <input type="checkbox" role="switch" checked={auto} disabled={saving} onChange={e=>{
+            if(!e.target.checked && !Object.keys(manual).length && validPrice(value))
+              setManual(Object.fromEntries(karats.map(k=>[k,String(perTola({value},k+"K"))])));
+            setAuto(e.target.checked);
+          }}/>
+        </label>
+        {auto?<div aria-live="polite" aria-atomic="true"><RateRows preview rates={valid?{value}:undefined}/></div>
+          :karats.map(k=><label key={k}>{k}K gold per tola (PKR)
+            <input type="number" inputMode="numeric" name={"rate"+k} value={manual[k]??""}
+              onChange={e=>setManual({...manual,[k]:e.target.value})} min="1" max="1000000000" required readOnly={saving}/>
+          </label>)}
+        <p>Saving recalculates prices for all products with automatic pricing.</p>
+        <div className="tools">
+          <button data-action="secondary" type="button" disabled={saving} onClick={()=>dialog.current?.close()}>Cancel</button>
+          <button className="primary" disabled={saving||!valid||unchanged}>{saving?"Saving…":"Save rate"}</button>
+        </div>
+      </form>
+    </dialog>
+  </>;
+}
+
 export function Dashboard({ data: d, days, saving }: { data: Data; days: number; saving: boolean }) {
-  const [edit, setEdit] = useState(false);
-  const now = Date.now();
+  const now = d.reportTime ?? Date.now();
   const bars = Array.from({ length: days }, (_, i) => {
     const t = now - (days - i - 1) * 86400000;
     return {
@@ -31,7 +100,7 @@ export function Dashboard({ data: d, days, saving }: { data: Data; days: number;
     <>
       <Metrics
         rows={[
-          ["Today’s sales", money(bars.at(-1)?.amount), "Verified payments"],
+          ["Today’s sales", money(bars.at(-1)?.amount), "Verified today · Net of refunds"],
           [
             "New orders",
             d.today,
@@ -106,38 +175,8 @@ export function Dashboard({ data: d, days, saving }: { data: Data; days: number;
                 })
               : "Set your shop rate"}
           </p>
-          {[24, 22, 21, 18].map((k) => (
-            <div className="rate" key={k}>
-              {k}K Gold{" "}
-              <strong>
-                {d.rate ? money(Math.round((d.rate.value * k) / 24)) : "—"}
-              </strong>
-            </div>
-          ))}
-          {!edit && <button disabled={saving} className="goldBtn" onClick={() => setEdit(true)}>
-            <Pencil /> Update Gold Rate
-          </button>}
-          {edit && (
-            <form data-panel-save inert={saving} className="goldRateForm" action={staffAction}>
-              <input type="hidden" name="action" value="rate" />
-              <label>
-                24K gold per tola (PKR)
-                <input
-                  type="number"
-                  name="rate"
-                  defaultValue={d.rate?.value}
-                  min="1"
-                  max="1000000000"
-                  required
-                />
-              </label>
-              <div className="tools">
-                <button data-action="secondary" type="button" disabled={saving} onClick={()=>setEdit(false)}>Cancel</button>
-                <button disabled={saving} className="primary">{saving ? "Saving…" : "Save rate"}</button>
-              </div>
-            </form>
-          )}
-          <p>Saving recalculates prices for all products with automatic pricing.</p>
+          <RateRows rates={d.rate}/>
+          <GoldRateEditor key={d.reportTime} rates={d.rate} saving={saving}/>
         </section>
       </div>
     </>

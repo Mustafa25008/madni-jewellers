@@ -361,7 +361,7 @@ export function Lists({
         <Metrics
           rows={[
             [
-              "Net sales this month", money(d.sales.filter(s=>s._id.startsWith(day(Date.now()).slice(0,7))).reduce((n,s)=>n+s.total,0)), "After recorded refunds",
+              "Net sales this month", money(d.sales.filter(s=>s._id.startsWith(day(d.reportTime??Date.now()).slice(0,7))).reduce((n,s)=>n+s.total,0)), "After recorded refunds",
             ],
             [
               "Awaiting verification",

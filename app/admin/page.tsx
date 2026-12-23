@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { Suspense } from "react";
 import { cookies } from "next/headers";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { backendGet } from "../../lib/backend";
 import { Panel } from "./panel";
 import { PanelLogin } from "./login";
@@ -34,6 +34,7 @@ async function AdminContent({ params }: { params: Params }) {
       ? backendGet(tab === "staff" ? "/api/account/staff/team" : "/api/account/staff/receiving", undefined, token)
       : undefined,
   ]);
+  if (tab !== "dashboard" && (response?.status === 403 || extra?.status === 403)) redirect("/admin");
   if (response?.status === 401 || response?.status === 403) return <PanelLogin unavailable={false} />;
   if (response?.status === 404 || response?.status === 400) notFound();
   if (!response?.ok || (extra !== undefined && !extra?.ok)) throw Error("Admin data unavailable");

@@ -163,7 +163,8 @@ export function Panel({
         </Link>
         <small>ADMIN PANEL</small>
         <nav aria-label="Admin navigation">
-          {sections.filter(([key])=>key!=="profile" && (key!=="categories" || data.staff?.role==="admin")).map(([key, title, Icon]) => (
+          {sections.filter(([key])=>key!=="profile" && (data.staff?.role==="admin" ||
+            !["categories","customers","staff","receiving"].includes(key))).map(([key, title, Icon]) => (
             <Link
               prefetch={false}
               key={key}
@@ -287,7 +288,7 @@ export function Panel({
           <p role="alert">Product saved. Some photos could not be deleted from Cloudinary. Cleanup will retry automatically.</p>
         ) : null}
         {editing ? (
-          <Editor categories={data.categories?.map(c=>c.name)??[]} saving={saving} requestId={requestId} onPreparing={setPreparing} item={item} page={page} rate={data.rate?.value} />
+          <Editor categories={data.categories?.map(c=>c.name)??[]} saving={saving} requestId={requestId} onPreparing={setPreparing} item={item} page={page} rate={data.rate} />
         ) : order ? (
           <OrderDetail key={[order._id,order.proofAt,order.rejected,order.rejectionReason,order.paid].join(":")} pending={pending}
             dirty={orderDirty} setDirty={setOrderDirty}

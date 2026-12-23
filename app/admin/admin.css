@@ -389,15 +389,17 @@
 .bars[data-days="30"] {
   padding-inline: 6px;
 }
-.dashboardGrid .goldRateForm {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
-  margin: 6px 0 14px;
-}
-.goldRateForm button {
-  justify-self: start;
-}
+.goldRateDialog {margin:auto}
+.workspace .salesColumn .mjTable :is(th,td):first-child {box-shadow:none}
+.goldRateForm .rateHeading {display:flex;justify-content:space-between;align-items:center}
+.goldRateForm .rateHeading button {display:grid;place-items:center;width:32px;height:32px;min-height:32px;padding:0;border:0;background:transparent;color:var(--green)}
+.goldRateForm .rateHeading button:hover {background:var(--cream)}
+.goldRateForm .toggle input {flex:none}
+.goldRateForm .rateEntry, .goldRateForm label:not(.toggle) {display:grid;gap:8px}
+.goldRateForm .rate {margin:0;gap:6px}
+.goldRateForm .rate + .rate {margin-top:8px}
+.goldRateForm .rate:first-child {background:#f4e7cb}
+.goldRateForm .rate:nth-child(2) {background:var(--cream)}
 .rate {
   padding: 12px;
   background: var(--cream);

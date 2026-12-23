@@ -68,10 +68,11 @@ export type Data = {
   unpaid: number;
   cancelled: number;
   today: number;
+  reportTime?:number;
   outstanding: { count: number; amount: number };
 
   sales: { _id: string; total: number }[];
-  rate?: { value: number; updatedAt: string };
+  rate?: import("../../lib/gold").GoldRates & { updatedAt: string };
 };
 export const money = (value?: number) =>
   value == null ? "—" : "Rs. " + value.toLocaleString("en-US");
@@ -82,8 +83,13 @@ export const date = (value: string) =>
     year: "numeric",
     timeZone: "Asia/Karachi",
   });
-export const day = (value: string | number) =>
-  new Date(value).toLocaleDateString("en-CA", { timeZone: "Asia/Karachi" });
+const karachiDate=new Intl.DateTimeFormat("en-CA",{
+  timeZone:"Asia/Karachi",year:"numeric",month:"2-digit",day:"2-digit"
+});
+export function day(value:string|number){
+  const parts=Object.fromEntries(karachiDate.formatToParts(new Date(value)).map(p=>[p.type,p.value]));
+  return [parts.year,parts.month,parts.day].join("-");
+}
 export const numberOf = (o: Order) => o.orderNumber;
 export const awaitingTransfer = (o?: Order) => !!o?.method && o.method !== "COD" && !o.paid && o.status !== "Cancelled";
 export const payment = (o: Order) =>

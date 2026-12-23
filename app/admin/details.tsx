@@ -1,3 +1,4 @@
+import { perTola, type GoldRates } from "../../lib/gold";
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, Check, X, MessageSquareText } from "lucide-react";
 import { ProductPhotos } from "./product-photos";
@@ -33,7 +34,7 @@ export function Editor({
   onPreparing: (value: boolean) => void;
   item?: Item;
   page: number;
-  rate?: number;
+  rate?: GoldRates;
 }) {
   const [purity, setPurity] = useState(p ? purityOf(p) : "22K");
   const [weight, setWeight] = useState(
@@ -47,7 +48,7 @@ export function Editor({
   const [auto, setAuto] = useState(!!rate && (!p || !!p.autoPrice));
   const value =
     Math.round(
-      ((((rate || 0) * parseInt(purity)) / 24) * Number(weight)) / 11.664,
+      ((rate ? perTola(rate,purity) : 0) * Number(weight)) / 11.664,
     ) || 0;
   return (
     <form data-panel-save inert={saving} aria-busy={saving} action={staffAction} id="editor" className="mjGrid">

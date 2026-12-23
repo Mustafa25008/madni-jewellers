@@ -1,3 +1,4 @@
+import { perTola } from "../../lib/gold";
 import { backendGet } from "../../lib/backend";
 import Link from "next/link";
 import { Icon } from "../../components/site";
@@ -20,7 +21,7 @@ const benefits = [
 export default async function Home() {
   const [collection, categories, response] = await Promise.all([getCollection(), getCategories(), backendGet("/api/products/info/rate")]);
   const rate = response?.ok ? await response.json().catch(() => null) : null;
-  const price = Number.isFinite(rate?.value) && rate.value > 0 ? Math.round(rate.value * 22 / 24) : null;
+  const price = Number.isFinite(rate?.value) && rate.value > 0 ? perTola(rate,"22K") : null;
   const updated = new Date(rate?.updatedAt ?? "");
   const day = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Karachi", day:"numeric", month:"short", year:"numeric" });
   const stamp = Number.isFinite(updated.getTime()) ? day.format(updated) : "";
