@@ -4,7 +4,7 @@ import { Camera, ShieldCheck, MapPin, UserRound, ChevronDown } from "lucide-reac
 import type { Shopper } from "../lib/shopper";
 import { namePattern, mobilePattern } from "../lib/validation";
 import { saveProfile } from "../app/profile-actions";
-import { checkImage } from "../lib/images";
+import { checkImage, uploadHint } from "../lib/images";
 import { toast } from "./feedback";
 import { ConfirmRemoval } from "./confirm-dialog";
 import { AddressFields } from "./address-fields";
@@ -67,12 +67,12 @@ export function Profile({user,panel=false}:{user:Shopper;panel?:boolean}){
             if(error)return toast(error,true);
             const data=new FormData();data.set("image",image);void submit("upload",data);
           }}/>
-          <button disabled={!!pending} onClick={()=>file.current?.click()}><Camera size={16}/>{pending==="upload"?"Uploading…":user.avatar?"Change photo":"Add photo"}</button>
+          <button data-action="secondary" disabled={!!pending} onClick={()=>file.current?.click()}><Camera size={16}/>{pending==="upload"?"Uploading…":user.avatar?"Change photo":"Add photo"}</button>
           {user.avatar&&<ConfirmRemoval disabled={!!pending} label={pending==="remove"?"Removing…":"Remove"}
             title="Remove profile photo?" description="Your initials will appear instead. You can upload a new photo at any time."
             onConfirm={()=>void submit("remove")}/>}
         </div>
-        <small>JPEG, PNG or WebP · Max 10 MB</small>
+        <small className="uploadHint">{uploadHint("profile")}</small>
 
       </div>
     </div>

@@ -29,7 +29,7 @@ export async function InquiryPage({query}:{query:Record<string,string>}){
  <div className="duo">
  <label>Gold purity<select name="purity" defaultValue={product?.purity||"22K"}>{["24K","22K","21K","18K","14K"].map(k=><option key={k} value={k}>{k} Gold</option>)}</select></label>
  <label>Weight (grams)<input name="weight" type="number" required step=".001" min=".001" max="10000" defaultValue={product?.weight} placeholder="e.g. 6.5"/></label></div>
- <label className="studioUpload">Reference image<ProofInput name="proof"/><span>JPEG, PNG or WebP · 10 MB</span></label>
+ <label className="studioUpload">Reference image<ProofInput name="proof" kind="reference"/></label>
  <label>Design details<textarea name="message"  maxLength={2000} rows={5} placeholder="Size, stones or engraving…"/></label>
  {query.error&&<p role="alert">{"Couldn’t send your request. Check your details and retry."}</p>}
  <SubmitButton className="button" waiting="Sending…">Request quote</SubmitButton>

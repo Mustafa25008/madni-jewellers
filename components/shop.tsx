@@ -190,6 +190,7 @@ export function Shop(props: {
         <div>
           {failed && (
             <button
+              data-action="secondary"
               onClick={() => {
                 retry(false);
                 repeat(attempt + 1);

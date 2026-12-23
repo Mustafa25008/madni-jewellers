@@ -260,7 +260,7 @@ export function Team({
             <p>Share this one-time key privately with <strong>{selected.name}</strong> after confirming their identity. It expires in 30 minutes and cannot be viewed again after closing.</p>
             <code>{key}</code>
             <p>On the login page, open “Admin reset your MFA?” and enter the key with the usual username and password. Leave the authenticator code blank for the first step.</p>
-            <div className="tools"><button type="button" onClick={async()=>{try{await navigator.clipboard.writeText(key);notify("Key copied.",false,dialog.current)}catch{report("Select and copy the key manually.")}}}>Copy key</button><button className="primary" onClick={close}>Done</button></div>
+            <div className="tools"><button data-action="secondary" type="button" onClick={async()=>{try{await navigator.clipboard.writeText(key);notify("Key copied.",false,dialog.current)}catch{report("Select and copy the key manually.")}}}>Copy key</button><button className="primary" onClick={close}>Done</button></div>
             <p role="status">{error}</p>
           </div> : <form onSubmit={e=>{e.preventDefault();submit(e.currentTarget)}}>
             <input type="hidden" name="id" value={selected._id}/>
@@ -268,7 +268,7 @@ export function Team({
             <p>Reset MFA for <strong>{selected.name} ({selected.email})</strong>? This signs them out, invalidates the old authenticator and any previous setup key, and keeps their password unchanged.</p>
             <label>Your admin authenticator code<input name="code" required autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} placeholder="Fresh 6-digit code"/></label>
             {error&&<p role="alert">{error}</p>}
-            <div className="tools"><button type="button" disabled={busy} onClick={close}>Cancel</button><button className="danger" disabled={busy}>{busy?"Resetting…":"Reset MFA"}</button></div>
+            <div className="tools"><button data-action="secondary" type="button" disabled={busy} onClick={close}>Cancel</button><button className="danger" disabled={busy}>{busy?"Resetting…":"Reset MFA"}</button></div>
           </form> :
           <form
             onSubmit={(e) => {
@@ -341,7 +341,7 @@ export function Team({
             )}
             {error && <p role="alert">{error}</p>}
             <div className="tools">
-              <button type="button" disabled={busy} onClick={close}>
+              <button data-action="secondary" type="button" disabled={busy} onClick={close}>
                 Cancel
               </button>
               <button disabled={busy} className={remove ? "danger" : "primary"}>

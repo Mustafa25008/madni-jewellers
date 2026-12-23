@@ -4,7 +4,7 @@ import {useEffect,useRef,useState,type FormEvent} from "react";
 import {Pencil,Search,Trash2,Camera,Eye,Tags} from "lucide-react";
 import {RecordDialog} from "./record-dialog";
 import {ProductImage} from "../../components/product-image";
-import {checkImage,imageTypes} from "../../lib/images";
+import {checkImage,imageTypes,uploadHint} from "../../lib/images";
 import {toast} from "../../components/feedback";
 import {Table,type Data} from "./shared";
 import {saveCategory} from "./actions";
@@ -89,7 +89,7 @@ function CategoryDialog({row,deleting,close}:{row?:Row;deleting:boolean;close:()
         <label className="categoryPhoto">
           {preview?<img alt="Category preview" src={preview}/>:row?.imageUrl?<ProductImage product={row} width={128}/>:<Camera/>}
           <span>{preview||row?.imageUrl?"Change photo":"Choose photo"}{!row&&<span className="requiredMark"> *</span>}
-            <small>JPEG, PNG or WebP · Max 10 MB</small></span>
+            <small className="uploadHint">{uploadHint("category")}</small></span>
           <input name="image" type="file" accept={imageTypes} required={!row} disabled={busy||checking}
             onChange={async e=>{
               const input=e.currentTarget,file=input.files?.[0];
@@ -104,7 +104,7 @@ function CategoryDialog({row,deleting,close}:{row?:Row;deleting:boolean;close:()
         </label>
       </>}
       <div className="tools">
-        <button type="button" disabled={busy} onClick={close}>Cancel</button>
+        <button data-action="secondary" type="button" disabled={busy} onClick={close}>Cancel</button>
         <button className={deleting?"danger":"primary"} disabled={busy||checking}>
           {busy?(deleting?"Deleting…":"Saving…"):deleting?"Delete":row?"Save changes":"Add category"}
         </button>

@@ -240,7 +240,7 @@ export function Panel({
             )}
             {editing ? (
               <>
-                {saving ? <button disabled>Cancel</button> : <Link className="btn" href={link}>Cancel</Link>}
+                {saving ? <button data-action="secondary" disabled>Cancel</button> : <Link data-action="secondary" className="btn" href={link}>Cancel</Link>}
                 <button className="primary" form="editor" disabled={saving || preparing} aria-busy={saving || preparing}>
                   {preparing ? "Preparing photos…" : saving ? item ? "Updating…" : "Saving…" : item ? "Save changes" : "Save product"}
                 </button>
@@ -258,7 +258,7 @@ export function Panel({
               </Link>
             ) : order ? (
               <>
-                <button onClick={() => window.print()}>Print Invoice</button>
+                <button data-action="secondary" onClick={() => window.print()}>Print Invoice</button>
                 {!order.paid && <OrderRequests order={order} staff header disabled={saving} />}
                 {(order.status !== "Cancelled" || statusOptions(order).length > 1) && (
                   <button disabled={saving || !orderDirty} form="order" className="primary">
@@ -268,7 +268,7 @@ export function Panel({
               </>
             ) : (
               ["orders", "payments", "customers"].includes(tab) && (
-                <button form="export">Export CSV</button>
+                <button data-action="secondary" form="export">Export CSV</button>
               )
             )}
             <div className="desktopAlerts">{notificationsControl}</div>

@@ -53,8 +53,8 @@ export function RequestDialog({ order, operation, staff, close }: {
         </label>
         {staff && order.request?.state === "Pending" && <small>Your response will be visible to the customer.</small>}
         {error && <p role="alert">{error}</p>}
-        <div><button type="button" disabled={busy} onClick={() => close(false)}>Go back</button>
-          <button className="button primary" disabled={busy}>{busy ? "Saving…" : title}</button></div>
+        <div><button data-action="secondary" type="button" disabled={busy} onClick={() => close(false)}>Cancel</button>
+          <button data-action={operation==="cancel"||operation==="reject"?"destructive":"primary"} className="button primary" disabled={busy}>{busy ? "Saving…" : title}</button></div>
       </form>
     </dialog>
   );
@@ -94,7 +94,7 @@ export function OrderRequests({ order, staff = false, disabled = false, header =
       {request.response && <p>Shop response · {request.response}</p>}
     </>}
     {refund && <p>Manual refund pending · Rs. {((order.total ?? 0) - (order.refunded ?? 0)).toLocaleString("en-US")}</p>}
-    {actions.map(action => <button key={action} type="button" disabled={disabled}
+    {actions.map(action => <button data-action={action==="cancel"||action==="reject"||action==="cancellation"?"danger":undefined} key={action} type="button" disabled={disabled}
       className={actionsOnly ? (action === "support" ? "sandBtn wide" : "button outline " + (action === "return" ? "" : "cancelOrder")) : action === "cancel" || action === "reject" ? "danger" : "primary"}
       onClick={() => { choose(action); }}>
       {staff && action === "return" ? "Start return" : labels[action]}

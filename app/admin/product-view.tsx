@@ -140,7 +140,7 @@ export function ProductView({ product, editHref, onClose, onSaved }: {
       <div className="pieceFooter">
         {error && <p role="alert">{error}</p>}
         {dirty ? <>
-          <button disabled={busy} onClick={() => dialog.current?.close()}>Discard changes</button>
+          <button data-action="secondary" disabled={busy} onClick={() => dialog.current?.close()}>Discard changes</button>
           <button disabled={busy} className="primary" onClick={save}>{busy ? "Saving…" : "Save changes"}</button>
         </> : <>
           <button type="button" className="primary" disabled={busy} aria-busy={busy}

@@ -1,0 +1,190 @@
+/* Shared storefront and panel controls. Route styles own placement and widths.
+   Use .button or .primary for submit, data-action="secondary" for dismiss,
+   "danger" to open a destructive flow and "destructive" to confirm it. */
+#madni {
+  --ink: #211e1a;
+  --muted: #70675d;
+  --line: #e6dccb;
+  --cream: #faf6ee;
+  --danger: #a72e26;
+  --error-bg: #fff3ef;
+  --control: 44px;
+  --stroke-field: #d9cebb;
+  --radius: 9px;
+  --card-radius: 16px;
+  --field-size: 14px;
+  --button-pad: 18px;
+  --h1: 34px;
+  --h2: 21px;
+  --h3: 17px;
+}
+#madni :is(.admin-area,.store,.mc) {
+  --line: #e6dccb;
+  --muted: #70675d;
+  --cream: #faf6ee;
+  --edge: var(--line);
+}
+#madni :is(.admin-area,.store) {
+  background: var(--cream);
+  color: var(--ink);
+  font: 400 15px/1.5 var(--font-ui);
+}
+#madni :is(h1,h2,h3,h4,h5,h6,summary) {
+  font-family: var(--font-ui);
+  line-height: 1.3;
+  font-weight: 600;
+  font-style: normal;
+  overflow-wrap: anywhere;
+}
+#madni h1 {font-size:var(--h1); letter-spacing:-.035em; line-height:1.18; font-weight:700}
+#madni h2 {font-size:var(--h2); letter-spacing:-.02em}
+#madni h3 {font-size:var(--h3); letter-spacing:-.01em}
+#madni h4 {font-size:15px}
+#madni h5 {font-size:14px}
+#madni h6 {font-size:13px}
+#madni .profilePage summary {font-size:var(--h2)}
+#madni :is(.storePage,.admin-area,.storeAuth,.profilePage,dialog) p {font-size:14px;line-height:1.55}
+#madni :is(.storePage,.admin-area,.storeAuth,dialog) label {font:500 14px/1.45 var(--font-ui)}
+#madni :is(.panel,.box,.mjTable,.mc) {border-radius:var(--card-radius);border-color:var(--line)}
+#madni :is(.panel,.box) {background-color:white}
+#madni dialog:not(.storeDrawer,.adminDrawer) {
+  border:1px solid var(--line);
+  border-radius:18px;
+  box-shadow:0 20px 70px #09282033;
+  font-family:var(--font-ui);
+  color:var(--ink);
+  max-width:calc(100vw - 24px);
+  max-height:92dvh;
+}
+#madni dialog::backdrop {background:#092820a6;backdrop-filter:blur(3px)}
+#madni dialog :is(.tools,.receiptActions,.removeActions) {gap:12px;flex-wrap:wrap}
+#madni :is(.staffDialog,.removeDialog,.orderRequestDialog) :is(.tools,form > div):has(> [data-action="secondary"]) {
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px
+}
+
+/* Keep composite search inputs, compact table selects and upload targets intact. */
+#madni :is(input:not([type]), input:is([type=text],[type=email],[type=password],[type=tel],[type=number],[type=url]),textarea,select):not(
+  .filters *, .mjTable *, .mcComposer *, .reportPeriod *, .shopSort *, .stepper *, .toolbar *, .sort *, .chips *
+) {
+  border-color:var(--stroke-field);
+  border-radius:var(--radius);
+  min-height:var(--control);
+  font:400 var(--field-size)/1.45 var(--font-ui);
+  color:var(--ink);
+}
+#madni form :is(input:not([type]),input:is([type=text],[type=email],[type=password],[type=tel],[type=number],[type=url]),select):not(
+  .filters *, .mjTable *, .reportPeriod *, .stepper *, .sort *, .editorSelect *, .chips *
+) {padding-block:10px;padding-left:var(--input-start,12px)}
+#madni form label span > svg:first-child + input {--input-start:44px}
+#madni .password-field > input {padding-right:46px}
+#madni .uploadHint {display:block;font:400 13px/1.5 var(--font-ui);overflow-wrap:anywhere}
+#madni select:not(.filters *, .mjTable *, .reportPeriod *, .editorSelect *, .sort *) {
+  appearance:none;
+  padding-right:38px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%230e3b2e' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-size:18px;
+  background-position:right 12px center;
+}
+#madni :is(.filters label,.sort) {border-radius:var(--radius);border-color:var(--stroke-field)}
+#madni :is(.filters label,.sort):focus-within {border-color:#a56c14}
+#madni :is(.pager button,.pages button,.square) {min-width:38px;min-height:38px;font:600 13px var(--font-ui)}
+#madni :is(.chips button,.pills > :is(button,a)) {
+  font:500 13px/1.4 var(--font-ui);border-color:var(--line);border-radius:24px;
+}
+#madni :is(.chips,.pills) :is([aria-current=page],[aria-pressed=true]) {
+  color:white;background:var(--green);border-color:var(--green);
+}
+#madni :is(input,textarea,select)::placeholder {color:#786f64;opacity:1}
+#madni :is(input,textarea,select):disabled {cursor:not-allowed;opacity:.62}
+#madni :focus-visible {outline:3px solid #a56c14;outline-offset:3px}
+#madni :is(.admin-rail,.storeDrawer,footer) :focus-visible {outline-color:#f7d894}
+
+/* Text actions share a single shape, size, type scale and disabled state. */
+#madni :where(.button,.btn,.primary,.mcAction,.goldBtn,.sandBtn,[data-action],button.danger:not(.square)):is(a,button) {
+  --fill:var(--green);
+  --text:white;
+  --stroke:transparent;
+  --hover:#195542;
+  min-height:var(--control);
+  height:auto;
+  padding:10px var(--button-pad);
+  border:1px solid var(--stroke);
+  border-radius:var(--radius);
+  background:var(--fill);
+  color:var(--text);
+  font:600 14px/1.4 var(--font-ui);
+  letter-spacing:normal;
+  text-transform:none;
+  text-align:center;
+  text-decoration:none;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  box-shadow:none;
+  filter:none;
+  transition:background-color .15s ease,border-color .15s ease;
+}
+#madni [data-action], #madni :is(.goldBtn,.sandBtn,button.danger:not(.square)) {display:inline-flex}
+#madni :is(a,button):is(.button.outline,.btn:not(.primary),[data-action="secondary"]) {
+  --fill:white;--text:var(--green);--stroke:var(--stroke-field);--hover:#f8f4ec;
+}
+#madni :is(a,button):is(.customDesign,.goldBtn,.sandBtn) {
+  --fill:#f4e5c6;--text:#704808;--stroke:#e8d2a6;--hover:#ebd7ac;
+}
+#madni button[data-action="danger"]:not(.square), #madni button:where(.danger:not(.square)):not([data-action]) {
+  --fill:white;--text:var(--danger);--stroke:#e6bfb7;--hover:var(--error-bg);
+}
+#madni dialog button.danger:not(.square),#madni dialog button[data-action="destructive"] {
+  --fill:var(--danger);--text:white;--stroke:transparent;--hover:#89231d;
+}
+#madni :is(a,button):is(.button,.btn,.primary,.mcAction,.goldBtn,.sandBtn,[data-action],.danger:not(.square)):not(:disabled,[aria-disabled=true]):hover {
+  background:var(--hover);filter:none;text-decoration:none;
+}
+#madni :is(button:disabled,a[aria-disabled=true]) {cursor:default;opacity:.56;filter:none}
+#madni :is(.pieceFooter,.navbar) .button {min-height:36px;padding:7px 11px;gap:6px;font-size:13px}
+#madni .square {border-radius:var(--radius);border:1px solid var(--line);color:var(--green);background:white}
+#madni :is(.square.danger,.cartLine .removeCartItem) {color:var(--danger)}
+#madni .square:hover {background:#f8f4ec;filter:none}
+#madni :is(.square.danger,.cartLine .removeCartItem):hover {background:var(--error-bg)}
+#madni :is(.tag,.orderBadge) {border-radius:999px;font:500 12px/1.4 var(--font-ui)}
+#madni :is(.tag,.orderBadge).Processing {background:#e6efff;color:#2456a3}
+#madni :is(.tag,.orderBadge).Shipped {background:#f4e7cb;color:#805315}
+#madni :is(.tag,.orderBadge):is(.Active,.Verified,.Delivered) {background:#e2f4ea;color:#086440}
+#madni :is(.tag,.orderBadge):is(.Rejected,.Cancelled,.Disabled) {background:#ffece9;color:var(--danger)}
+#madni :is(.tag,.orderBadge).Pending {background:#fff0db;color:#954000}
+
+/* The same feedback is rendered at the document root and inside native dialogs. */
+#madni :is(p[role=alert],.loginError[role=alert],.container[role=alert]:not(main)) {
+  background:var(--error-bg);color:var(--danger);border:1px solid #edcdc6;
+  border-radius:var(--radius);padding:12px 14px;font:500 14px/1.5 var(--font-ui);
+  overflow-wrap:anywhere;
+}
+#madni .siteToast {
+  font:500 14px/1.5 var(--font-ui);border-radius:12px;
+  background:var(--green);color:white;gap:10px;padding:10px 12px 10px 16px;
+  text-align:left;letter-spacing:normal;
+}
+#madni .siteToast[role=alert] {background:var(--danger)}
+#madni .siteToast > svg {width:20px;height:20px}
+#madni .siteToast > span {min-width:0;font:inherit;color:inherit;background:none;padding:0}
+#madni .siteToast button {
+  display:grid;place-items:center;flex:none;background:transparent;color:white;
+  min-height:36px;width:36px;height:36px;padding:0;border:0;border-radius:8px;
+}
+#madni .siteToast button:hover {background:#ffffff24}
+#madni .siteToast button svg {width:18px;height:18px;color:inherit}
+@media(max-width:760px){
+  #madni {--h1:27px;--h2:19px;--h3:16px;--field-size:16px;--button-pad:13px}
+  #madni .pieceFooter .button {font-size:12px;padding-inline:7px}
+  #madni .mcTitle .mcAction {padding-inline:10px;font-size:13px}
+  #madni .siteToast {right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:calc(100vw - 24px)}
+}
+@media(max-width:420px){
+  #madni {--button-pad:10px;--h1:25px}
+  #madni .mcTitle {gap:6px}
+  #madni .profileButtons {gap:8px}
+}
+@media(prefers-reduced-motion:reduce){
+  #madni :is(button,a) {transition:none}
+}

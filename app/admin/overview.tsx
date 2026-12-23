@@ -132,7 +132,7 @@ export function Dashboard({ data: d, days, saving }: { data: Data; days: number;
                 />
               </label>
               <div className="tools">
-                <button type="button" disabled={saving} onClick={()=>setEdit(false)}>Cancel</button>
+                <button data-action="secondary" type="button" disabled={saving} onClick={()=>setEdit(false)}>Cancel</button>
                 <button disabled={saving} className="primary">{saving ? "Saving…" : "Save rate"}</button>
               </div>
             </form>

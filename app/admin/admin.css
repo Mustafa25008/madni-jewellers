@@ -14,13 +14,9 @@
   stroke-width: 1.7;
 }
 .admin-area h1 {
-  font: 500 32px/1.25 var(--serif);
   margin: 0;
 }
 .admin-area h2 {
-  font:
-    600 17px "Inter Variable",
-    sans-serif;
   color: #211e1a;
   margin: 0;
 }
@@ -108,13 +104,11 @@
   align-items: center;
   position: relative;
 }
-.admin-auth label svg {
+.admin-auth label span > svg {
   position: absolute;
   left: 14px;
+  pointer-events: none;
   color: var(--muted);
-}
-.admin-auth label span input {
-  padding-left: 40px;
 }
 .admin-auth .primary {
   min-height: 46px;
@@ -160,7 +154,7 @@
   gap: 10px;
   align-items: center;
   letter-spacing: 2px;
-  font: 600 22px var(--serif);
+  font: 600 22px var(--font-ui);
   color: var(--green);
 }
 .admin-rail > a { text-decoration: none; }
@@ -938,7 +932,6 @@
   justify-content: space-between;
 }
 .staffDialog h2 {
-  font: 500 25px var(--serif);
   color: var(--green);
 }
 .staffDialog .tools .danger {
@@ -990,7 +983,7 @@ dialog.productView::-webkit-scrollbar { display: none; }
 .productViewHead > div { flex: 1; min-width: 0; }
 .productView .productViewHead h2 {
   margin: 4px 0 0;
-  font: 500 clamp(23px, 3vw, 31px)/1.16 var(--serif);
+  font: 500 clamp(23px, 3vw, 31px)/1.16 var(--font-ui);
   color: var(--green);
 }
 .pieceMeta {

@@ -215,7 +215,7 @@ export function ShoppingProvider({ session, children }: { session: string; child
       {error && (
         <div role="alert" className="container">
           {error}{" "}
-          <button onClick={refresh} disabled={busy}>
+          <button data-action="secondary" onClick={refresh} disabled={busy}>
             Retry
           </button>
         </div>

@@ -616,7 +616,7 @@ html:has(.store dialog[open]) {
   margin-top: 20px;
 }
 .cartLine a {
-  font: 600 18px var(--serif);
+  font: 600 18px var(--font-ui);
 }
 .cartLine p {
   font-family: "Inter Variable", sans-serif;
@@ -978,7 +978,7 @@ html:has(.store dialog[open]) {
 .storeDrawerHead {
   justify-content: space-between;
   margin-bottom: 8px;
-  font: 600 clamp(20px, 7vw, 26px) var(--serif);
+  font: 600 clamp(20px, 7vw, 26px) var(--font-ui);
   color: white;
 }
 .store .storeDrawerHead button {
@@ -1449,7 +1449,7 @@ html:has(.store dialog[open]) {
   font-weight:600;
   text-transform:uppercase;
 }
-.heroRate strong {display:block;margin-top:5px;font:600 20px/1.2 var(--serif)}
+.heroRate strong {display:block;margin-top:5px;font:600 20px/1.2 var(--font-ui)}
 .heroRate .rateStamp {
   border:1px solid #97e0bd;
   background:#eaf6ef;
@@ -1467,11 +1467,11 @@ html:has(.store dialog[open]) {
   }
   .store .hero>div:first-child {max-width:none}
   .store .hero .arch {width:79%;justify-self:center}
-  .store .hero h1 {font-size:clamp(36px,5.1vw,75px);line-height:1.01;margin:clamp(22px,1.8vw,35px) 0}
+  .store .hero h1 {margin:clamp(22px,1.8vw,35px) 0}
   .store .hero small {font-size:clamp(12px,1.12vw,15px);color:#ac7525}
   .store .hero p {font-size:clamp(16px,1.48vw,20px);max-width:690px;line-height:1.5;margin-bottom:clamp(25px,2.1vw,40px)}
   .store .hero .actions {gap:20px}
-  .store .hero .button {font-size:clamp(15px,1.35vw,18px);min-height:clamp(50px,4.2vw,60px);padding-inline:clamp(16px,1.55vw,30px)}
+
   .store .hero .outline {background:white;border-color:var(--line);font-weight:500}
   .store .hero .trust {
     border-top:1px solid #e9e1d4;
@@ -1485,7 +1485,7 @@ html:has(.store dialog[open]) {
 }
 @media(min-width:761px) and (max-width:1180px) {
   .store .hero .arch {width:100%}
-  .store .hero h1 {font-size:clamp(36px,4.85vw,57px)}
+
   .store .hero .trust {padding-right:0;gap:8px}
   .store .hero .actions {gap:10px}
 }

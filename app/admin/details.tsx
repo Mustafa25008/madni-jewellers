@@ -344,8 +344,8 @@ function ReviewDialog({o,tab,page,verify,pending,close}:{
 
         </div>}
       <div className="tools">
-        <button type="button" autoFocus disabled={!!pending} onClick={close}>Cancel</button>
-        <button className={verify?"primary":"sendReason"} disabled={!!pending || (!verify && message.trim().length<3)}>
+        <button data-action="secondary" type="button" autoFocus disabled={!!pending} onClick={close}>Cancel</button>
+        <button data-action={verify||o.rejected?"primary":"destructive"} className={verify?"primary":"sendReason"} disabled={!!pending || (!verify && message.trim().length<3)}>
           {pending?"Saving…":verify?"Confirm payment":o.rejected?"Save message":"Reject proof"}
         </button>
       </div>
@@ -434,7 +434,7 @@ export function OrderDetail({
                 <button type="button" className="primary" disabled={dirty} onClick={()=>showReview("verify")}>
                   <Check aria-hidden="true"/> Verify Payment
                 </button>
-                {o.proofAt && <button type="button" className="danger" disabled={dirty} onClick={()=>showReview("reject")}>
+                {o.proofAt && <button type="button" data-action={o.rejected?"secondary":"danger"} className="danger" disabled={dirty} onClick={()=>showReview("reject")}>
                   <X aria-hidden="true"/> {o.rejected?"Edit reason":"Reject"}
                 </button>}
               </div>

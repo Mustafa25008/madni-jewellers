@@ -105,7 +105,7 @@ export default async function AccountPage({
                 <input type="hidden" name="order" value={order._id} />
                 {order.rejected && <h2>Upload a new receipt</h2>}
                 <label>
-                  Payment proof · JPEG, PNG or WebP up to 10 MB
+                  Payment proof
                   <ProofInput name="image" />
                 </label>
                 <p>

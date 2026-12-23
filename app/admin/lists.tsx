@@ -477,7 +477,7 @@ export function Lists({
             <p>Delete <strong>{target.name} {target.sku && "(" + target.sku + ")"}</strong> and its unshared photos permanently? This cannot be undone.</p>
             {error && <p role="alert">{error}</p>}
             <div className="tools">
-              <button type="button" disabled={busy} onClick={() => setTarget(undefined)}>Cancel</button>
+              <button data-action="secondary" type="button" disabled={busy} onClick={() => setTarget(undefined)}>Cancel</button>
               <button className="danger" disabled={busy}>{busy ? "Deleting…" : "Delete product"}</button>
             </div>
           </form>

@@ -29,7 +29,7 @@
 .mcList .mcMeta time{font-size:13px}
 .mcMeta{align-self:start;padding-top:3px}
 .mcList em,.mc time,.mcDay,.mcStart{color:var(--muted);font-style:normal;font-size:13px}
-.mcList i{display:block;margin:4px 0 0 auto;width:fit-content;padding:2px 7px;border-radius:18px;background:#138256;color:white;font:600 12px/18px sans-serif}
+.mcList i{display:block;margin:4px 0 0 auto;width:fit-content;padding:2px 7px;border-radius:18px;background:#138256;color:white;font:600 12px/18px var(--font-ui)}
 .mcAvatar{display:grid;place-items:center;flex:none;height:42px;width:42px;border-radius:50%;background:var(--ink);color:#f0d49b;font-weight:600;overflow:hidden}
 .mcAvatar img{width:100%;height:100%;object-fit:cover}
 .mcRoom{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-width:0;min-height:0}

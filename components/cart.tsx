@@ -47,7 +47,7 @@ export function Cart({ signedIn }: { signedIn: boolean }) {
                   {money(item.price === undefined ? undefined : item.price * (item.quantity ?? 1))}
                 </strong>
                 <button
-                  className="plain"
+                  className="plain removeCartItem"
                   disabled={isPending("cart", item.slug)}
                   aria-label={"Remove " + item.name}
                   onClick={() => change(item.slug, 0)}

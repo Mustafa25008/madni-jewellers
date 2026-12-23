@@ -4,7 +4,7 @@ import Link from "next/link";
 import {ArrowLeft,Check,CheckCheck,FileText,Gem,ImageOff,Paperclip,Send,X} from "lucide-react";
 import {sendChat} from "./chat-actions";
 import {messageParts} from "../lib/chat-links";
-import {checkImage,imageTypes} from "../lib/images";
+import {checkImage,imageTypes,uploadHint} from "../lib/images";
 import {money} from "../lib/bag";
 import {toast} from "./feedback";
 import {productPhotoUrl} from "./product-image";
@@ -141,7 +141,7 @@ export function Chat({staff=false,rate,order,customer=""}:{customer?:string;staf
  if(staff&&!customer)return <div className="mc mcInbox">
  <div className="mcList" role="list" aria-label="Customer inquiries">
  {!data&&!error&&<p role="status">Loading…</p>}
- {error&&<button onClick={()=>refresh()}>Retry</button>}
+ {error&&<button data-action="secondary" onClick={()=>refresh()}>Retry</button>}
  {data&&!data.threads.length&&<p>No conversations yet.</p>}
  {data?.threads.map(t=><div role="listitem" key={t._id}>
  <Link className="mcThread" prefetch={false} href={"/admin?tab=inquiries&thread="+t._id}>
@@ -200,13 +200,13 @@ export function Chat({staff=false,rate,order,customer=""}:{customer?:string;staf
  </div>
  <form className="mcComposer" onSubmit={send}>
  {reference&&<div className="mcPreview">Order {reference}<button type="button" disabled={busy} aria-label="Remove order" onClick={()=>setReference(undefined)}><X/></button></div>}
- {preview&&<div className="mcPreview"><img src={preview} alt="Preview"/>Available for 30 days<button type="button" disabled={busy} aria-label="Remove image" onClick={()=>setFile(undefined)}><X/></button></div>}
+ {preview&&<div className="mcPreview"><img src={preview} alt="Preview"/><div>Available for 30 days<small className="uploadHint">{uploadHint("chat")}</small></div><button type="button" disabled={busy} aria-label="Remove image" onClick={()=>setFile(undefined)}><X/></button></div>}
  <input type="file" hidden ref={upload} accept={imageTypes} onChange={async e=>{
   const selected=e.target.files?.[0];e.target.value="";if(!selected||lock.current)return;
   setBusy(true);lock.current=true;
   try{setFile(await compress(selected));request.current=""}catch(err){toast(err instanceof Error?err.message:"Invalid image",true)}finally{setBusy(false);lock.current=false}
  }}/>
- <button type="button" aria-label="Attach image" disabled={busy} onClick={()=>upload.current?.click()}><Paperclip/></button>
+ <button type="button" aria-label="Attach image" title={uploadHint("chat")} disabled={busy} onClick={()=>upload.current?.click()}><Paperclip/></button>
  <textarea rows={1} maxLength={2000} value={draft} disabled={busy} aria-label="Message" placeholder="Type a message…" onChange={e=>{
   setDraft(e.target.value);request.current="";
   if(e.target.value.trim()&&Date.now()-lastTyped.current>2600){lastTyped.current=Date.now();void sendChat(params({op:"typing",customer})).catch(()=>{})}
@@ -236,6 +236,6 @@ function QuoteEditor({item,rate,close,busy,submit}:{item:Message|null;rate?:numb
  <label>Valid for (hours)<input name="hours" type="number" required min={1} max={168} defaultValue={24}/></label>
  <label>Notes<textarea name="response" rows={2} maxLength={2000} defaultValue={item?.events.shop?item.events.text:""}/></label>
  <strong>Total · {money(Math.round(gold*parseInt(purity)/24*weight/11.664)+making+extra)}</strong>
- <button type="button" disabled={busy} onClick={close}>Cancel</button><button className="mcAction" disabled={busy}>{busy?"Sending…":"Send quote"}</button>
+ <button data-action="secondary" type="button" disabled={busy} onClick={close}>Cancel</button><button className="mcAction" disabled={busy}>{busy?"Sending…":"Send quote"}</button>
  </form></dialog>
 }

@@ -1,8 +1,9 @@
 :root {
   --green:#0e3b2e;
   --gold:#b8893b;
-  --serif:"Playfair Display Variable",Georgia,serif;
-  font: 15px "Inter Variable",Arial,sans-serif;
+  --font-ui:"Inter Variable",Arial,sans-serif;
+  --font-logo:"Playfair Display Variable",Georgia,serif;
+  font: 15px var(--font-ui);
   color:#1c1917;
   background:#faf6ee;
 }
@@ -12,7 +13,7 @@ a {color:inherit;text-decoration:none}
 a:hover {text-decoration:underline;text-underline-offset:4px}
 button,input,select,textarea {font:inherit;color:inherit}
 button {cursor:pointer}
-button:disabled {opacity:.6;cursor:wait}
+button:disabled {opacity:.6;cursor:default}
 button,select,input:not([type=radio]),textarea {background:white;border:1px solid #ded5c6;border-radius:8px;padding:12px;max-width:100%}
 input,textarea {accent-color:var(--green)}
 :focus-visible {outline:3px solid #97630c;outline-offset:3px}
@@ -28,7 +29,7 @@ header {border-bottom:1px solid #eee8de}
 .navbar,.row {justify-content:space-between;flex-wrap:wrap}
 .navbar {min-height:78px;font-size:14px;font-weight:500}
 nav {gap:28px}
-.logo {font:600 24px var(--serif);letter-spacing:2px;gap:10px;color:var(--green)}
+.logo {font:600 24px var(--font-ui);letter-spacing:2px;gap:10px;color:var(--green)}
 .logo small {display:block;font:500 10px "Inter Variable",sans-serif;letter-spacing:3.5px}
 small {font-size:12px;font-weight:600;letter-spacing:2.16px;text-transform:uppercase;color:#946519}
 .button {display:inline-flex;justify-content:center;background:var(--green);color:white;border:1px solid transparent;border-radius:8px;padding:0 32px;min-height:52px;font-weight:600}
@@ -39,8 +40,8 @@ small {font-size:12px;font-weight:600;letter-spacing:2.16px;text-transform:upper
 .hero,.detail,.banner {display:grid;grid-template-columns:1fr 46.67%;align-items:center;gap:6.66%}
 .hero {padding:72px 0}
 .hero>div:first-child {max-width:530px}
-h1,h2 {font:500 40px/1.22 var(--serif);color:var(--green);margin:10px 0 30px;overflow-wrap:anywhere}
-.hero h1 {font-size:58px;line-height:68px;margin:24px 0}
+h1,h2 {color:var(--green);margin:10px 0 30px;overflow-wrap:anywhere}
+.hero h1 {margin:24px 0}
 p {color:#6b645a;line-height:1.65;margin:12px 0 24px;overflow-wrap:anywhere}
 .hero p {font-size:17px}
 .trust {margin-top:36px;gap:26px;font-size:13px;flex-wrap:wrap}
@@ -51,7 +52,7 @@ p {color:#6b645a;line-height:1.65;margin:12px 0 24px;overflow-wrap:anywhere}
 .arch img {max-width:40%}
 .section {padding-block:56px}
 .categories,.grid,.footer-grid {display:grid;gap:24px;grid-template-columns:repeat(4,minmax(0,1fr))}
-.categories {grid-template-columns:none;gap:4.16%;text-align:center;font:500 20px var(--serif);
+.categories {grid-template-columns:none;gap:4.16%;text-align:center;font:500 20px var(--font-ui);
   grid-auto-flow:column;grid-auto-columns:16.672%;overflow-x:auto;scrollbar-width:none}
 .categories[data-loop] {overflow:clip;touch-action:pan-y pinch-zoom;user-select:none}
 .categories > a {min-width:0;overflow-wrap:anywhere;outline-offset:-2px}
@@ -79,7 +80,7 @@ p {color:#6b645a;line-height:1.65;margin:12px 0 24px;overflow-wrap:anywhere}
 .notice {font-size:13px}
 .notice a {text-decoration:underline}
 .piece small {font-size:10px}
-.piece h3 {font:500 18px var(--serif);color:#1c1917;margin:5px 0;overflow-wrap:anywhere}
+.piece h3 {color:#1c1917;margin:5px 0;overflow-wrap:anywhere}
 .piece strong {display:block;font-size:16px;color:var(--green);margin-top:6px}
 .heart {display:grid;place-items:center;border:none;border-radius:50%;width:38px;height:38px;padding:0}
 .piece .heart {position:absolute;right:12px;top:12px}
@@ -209,7 +210,7 @@ form label {display:grid;gap:8px}
 
 /* Shared store and administration wordmark */
 :is(.logo,.mjBrand) > img { width:1.2em; height:auto; flex:none; }
-.brandText { font:700 1em/1.2 var(--serif); letter-spacing:.19em; }
+.brandText { font:700 1em/1.2 var(--font-logo); letter-spacing:.19em; }
 :is(.logo,.mjBrand) .brandText small {
   display:flex; align-items:center; gap:.65em; margin:.55em 0 0;
   color:#c18c35; font:600 .4em/1.2 "Inter Variable",sans-serif; letter-spacing:.42em;

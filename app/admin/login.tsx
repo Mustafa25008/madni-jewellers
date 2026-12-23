@@ -116,7 +116,7 @@ export function PanelLogin({ unavailable }: { unavailable: boolean }) {
             )}
             <LoginError message={error} />
             <div className="tools">
-              <button type="button" disabled={pending} onClick={cancel}>Cancel</button>
+              <button data-action="secondary" type="button" disabled={pending} onClick={cancel}>Cancel</button>
               <button className="primary" disabled={pending}>{pending ? "Verifying…" : step === "reset" ? "Continue" : "Login"}</button>
             </div>
           </form>

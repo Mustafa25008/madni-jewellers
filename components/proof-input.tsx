@@ -1,11 +1,11 @@
 "use client";
 import { useRef } from "react";
-import { checkImage, imageTypes } from "../lib/images";
+import { checkImage, imageTypes, uploadHint } from "../lib/images";
 import { toast } from "./feedback";
 
-export function ProofInput({ name }: { name: "image" | "proof" }) {
+export function ProofInput({ name, kind="receipt" }: { name: "image" | "proof"; kind?:"receipt"|"reference" }) {
   const version = useRef(0);
-  return <input type="file" required={name === "image"} name={name} accept={imageTypes}
+  return <><input type="file" required={name === "image"} name={name} accept={imageTypes}
     onChange={async event => {
       const input = event.currentTarget;
       const selected = input.files?.[0];
@@ -20,5 +20,5 @@ export function ProofInput({ name }: { name: "image" | "proof" }) {
         toast(error, true);
       }
     }}
-  />;
+  /><small className="uploadHint">{uploadHint(kind)}</small></>;
 }

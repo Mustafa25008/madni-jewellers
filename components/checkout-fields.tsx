@@ -177,7 +177,6 @@ export function CheckoutFields({ quote,
                       <Upload />
                       Upload payment receipt
                       <ProofInput name="proof" />
-                      JPEG, PNG or WebP · up to 10 MB
                     </label>
                     <p>You can also upload your proof from My Orders after placing the order.</p>
                   </div>
