@@ -73,7 +73,12 @@ export default async function Home() {
       </section>
       {categories.length>0 && <section className="container section">
         <small>Collections</small>
-        <h2>Shop by category</h2>
+        <div className="row">
+          <h2>Shop by category</h2>
+          <Link href="/catalog" aria-label="View all jewellery">
+            View all <Icon name="Right1" />
+          </Link>
+        </div>
         <CategoryLoop key={JSON.stringify(categories.map(c=>c.name))}>
           {categories.map(({name,imageUrl,fallbackUrl,count}, index) => {
             const cover=imageUrl || fallbackUrl || collection.items.find(item=>item.category===name && item.imageUrl)?.imageUrl;

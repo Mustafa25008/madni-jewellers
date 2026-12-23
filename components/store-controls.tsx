@@ -19,6 +19,7 @@ import {
 import { useShopping } from "./shopping-provider";
 import { logout } from "../app/actions";
 import { SubmitButton } from "./submission";
+import { Wordmark } from "./wordmark";
 
 export function StoreMenu({ children, signedIn }: { signedIn:boolean; children: React.ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -41,9 +42,12 @@ export function StoreMenu({ children, signedIn }: { signedIn:boolean; children: 
         }}
       >
         <div>
-          <button className="plain" aria-label="Close menu" onClick={() => dialog.current?.close()}>
-            <X />
-          </button>
+          <div className="storeDrawerHead">
+            <div className="mjBrand"><Wordmark /></div>
+            <button type="button" className="plain" aria-label="Close menu" onClick={() => dialog.current?.close()}>
+              <X />
+            </button>
+          </div>
           {children}
           <Link href="/catalog#search">Search</Link>
           <Link href="/orders">My Orders</Link>

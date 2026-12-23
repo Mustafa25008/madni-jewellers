@@ -970,12 +970,30 @@ html:has(.store dialog[open]) {
   padding: 14px;
   border-bottom: 1px solid #ffffff24;
 }
-.store .storeDrawer button {
-  justify-self: end;
+.storeDrawerHead, .storeDrawerHead .mjBrand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.storeDrawerHead {
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font: 600 clamp(20px, 7vw, 26px) var(--serif);
+  color: white;
+}
+.store .storeDrawerHead button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  padding: 0;
+  background: #ffffff0f;
+  border: 1px solid #ffffff30;
+  border-radius: 12px;
   color: white;
   width: 44px;
   height: 44px;
 }
+.store .storeDrawerHead button svg {width: 21px; height: 21px}
 @media (max-width: 1180px) {
   .store .navbar > nav {
     display: none;
@@ -1366,7 +1384,7 @@ html:has(.store dialog[open]) {
   border-radius:3px; background:var(--green); transform:scaleX(0);
 }
 .store .navbar > nav a:is(:hover,[aria-current])::after { transform:scaleX(1); }
-.store .navbar nav a[aria-current] { color:var(--green); font-weight:600; }
+.store .navbar > nav a[aria-current] { color:var(--green); font-weight:600; }
 .storeDrawer nav a[aria-current] { color:#f4cf8b; }
 .store .storeActions { flex-wrap:nowrap; gap:12px; }
 .storeActions > a[aria-label] { width:34px; height:42px; justify-content:center; }
@@ -1387,7 +1405,7 @@ html:has(.store dialog[open]) {
 .storeActions details[open] summary svg { transform:rotate(180deg); }
 .storeActions summary span { max-width:6em; }
 @media(max-width:760px) {
-  .store .navbar .brandText small { font-size:8px; letter-spacing:2px; }
+  .store .navbar > .logo .brandText small { font-size:8px; letter-spacing:2px; }
   .store .storeActions { gap:4px; }
   .storeActions > a[aria-label] { width:36px; height:42px; }
   .storeActions > a[aria-label] b { top:2px; min-width:16px; height:16px; font-size:10px; }
