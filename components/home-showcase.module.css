@@ -1,0 +1,5 @@
+.frame {position:absolute;inset:0}
+.frame.frame img,.frame video {display:block;width:100%;height:100%;max-width:100%;object-fit:cover}
+.frame button {position:absolute;top:16px;left:50%;transform:translateX(-50%);display:grid;place-items:center;background:#082e28b8;color:white;border:1px solid #ffffff90;border-radius:50%;width:40px;height:40px;padding:0}
+:global(.banner-art) .frame button {top:auto;bottom:14px;left:auto;right:14px;transform:none}
+@media(prefers-reduced-motion:no-preference){.frame video {animation:reveal .35s ease-out} @keyframes reveal{from{opacity:.35}to{opacity:1}}}

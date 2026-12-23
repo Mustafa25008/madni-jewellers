@@ -8,7 +8,7 @@ export async function backendGet(path: `/api/${string}`, body?: object, session?
   const publicCatalog =
     !session &&
     !body &&
-    (path === "/api/products/info/rate" || path === "/api/products/info/categories" ||
+    (path === "/api/products/info/home" || path === "/api/products/info/rate" || path === "/api/products/info/categories" ||
       /^\/api\/products(?:\?page=\d{1,4}|\/[a-z0-9-]+)$/.test(path));
   try {
     const base = new URL(backendUrl);

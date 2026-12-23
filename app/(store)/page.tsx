@@ -1,3 +1,4 @@
+import { HomeShowcase } from "../../components/home-showcase";
 import { perTola } from "../../lib/gold";
 import { backendGet } from "../../lib/backend";
 import Link from "next/link";
@@ -19,7 +20,7 @@ const benefits = [
 ];
 
 export default async function Home() {
-  const [collection, categories, response] = await Promise.all([getCollection(), getCategories(), backendGet("/api/products/info/rate")]);
+  const [collection, categories, response, media] = await Promise.all([getCollection(), getCategories(), backendGet("/api/products/info/rate"), backendGet("/api/products/info/home")]);
   const rate = response?.ok ? await response.json().catch(() => null) : null;
   const price = Number.isFinite(rate?.value) && rate.value > 0 ? perTola(rate,"22K") : null;
   const updated = new Date(rate?.updatedAt ?? "");
@@ -27,9 +28,7 @@ export default async function Home() {
   const stamp = Number.isFinite(updated.getTime()) ? day.format(updated) : "";
   const today = stamp === day.format(new Date());
   const bridalName=categories.find(c=>c.original==="Bridal")?.name;
-  const necklaceName=categories.find(c=>c.original==="Necklaces")?.name;
-  const hero = collection.items.find((item) => item.imageUrl && item.category === necklaceName);
-  const bridal = collection.items.find((item) => item.imageUrl && item.category === bridalName);
+  const home = media?.ok ? await media.json().catch(()=>null) : null;
   return (
     <>
       <section className="container hero">
@@ -60,7 +59,7 @@ export default async function Home() {
           </div>
         </div>
         <div className="arch">
-          {hero ? <ProductImage product={hero} priority sizes="(max-width:760px) 92vw, 475px" /> : <Icon name="Gem1" />}
+          <HomeShowcase section="hero" entries={home?.hero?.entries}/>
           <div className="heroRate" id="gold-rate">
             <div>
               <span>{today ? "Today’s 22K rate" : "22K gold rate / tola"}</span>
@@ -128,7 +127,7 @@ export default async function Home() {
             </Link>
           </div>
           <div className="banner-art">
-            {bridal ? <ProductImage product={bridal} /> : <Icon name="Gem4" />}
+            <HomeShowcase section="bridal" entries={home?.bridal?.entries}/>
           </div>
         </div>
       </section>
