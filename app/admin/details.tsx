@@ -18,7 +18,7 @@ import {
   weightOf,
 } from "./shared";
 
-const categories = ["Rings", "Necklaces", "Earrings", "Bangles", "Sets", "Bridal", "Chains"];
+const categories = ["Rings", "Necklaces", "Earrings", "Bangles", "Sets", "Bridal", "Chains", "Nosepin"];
 
 export function Editor({
   saving, requestId, onPreparing,

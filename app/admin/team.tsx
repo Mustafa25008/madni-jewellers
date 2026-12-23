@@ -3,6 +3,7 @@ import type { useExclusiveTransition } from "../../components/submission";
 import { useEffect, useRef, useState } from "react";
 import {
 
+  ChevronDown,
   RotateCcw,
   Pencil,
   Search,
@@ -16,12 +17,14 @@ import { toast as notify } from "../../components/feedback";
 import { changeTeam } from "./actions";
 import { staffLoginHint, staffLoginPattern, namePattern } from "../../lib/validation";
 import { Table, date } from "./shared";
+import { Avatar } from "./avatar";
 
 type Person = {
   _id: string;
   name: string;
   email: string;
   disabled?: boolean;
+  hasAvatar?: boolean;
   mfaActive?: boolean;
   resetPending?: boolean;
   createdAt: string;
@@ -160,7 +163,8 @@ export function Team({
             <tr key={p._id}>
               <td>
                 <div className="line">
-                  <b className="avatar">{p.name.slice(0, 1).toUpperCase()}</b>
+                  <Avatar className="avatar" fallback={p.name.slice(0, 1).toUpperCase()}
+                    src={data.admin && p.hasAvatar ? "/api/avatar?staff=" + p._id : undefined}/>
                   {p.name}
                 </div>
               </td>
@@ -174,18 +178,19 @@ export function Team({
               <td data-title="Joined">{date(p.createdAt)}</td>
               <td data-title="Status">
                 {data.admin ? (
+                  <span className={"tableStatus tag " + (p.disabled ? "Disabled" : "Active")}>
                   <select
-                    className="staffStatus"
                     aria-label={"Status for " + p.name}
                     disabled={busy}
-                    data-disabled={!!p.disabled}
-                    value={busy && changing === p._id ? "busy" : p.disabled ? "disabled" : "active"}
+                    aria-busy={busy && changing === p._id}
+                    value={p.disabled ? "disabled" : "active"}
                     onChange={(e) => changeStatus(p, e.target.value === "disabled")}
                   >
-                    {busy && changing === p._id && <option value="busy">Updating…</option>}
                     <option value="active">Active</option>
                     <option value="disabled">Disabled</option>
                   </select>
+                  <ChevronDown size={15} aria-hidden="true" />
+                  </span>
                 ) : (
                   <span className={p.disabled ? "tag" : "tag Active"}>
                     {p.disabled ? "Disabled" : "Active"}

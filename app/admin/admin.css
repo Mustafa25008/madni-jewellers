@@ -934,23 +934,6 @@
   gap: 16px;
   grid-template-columns: minmax(0, 1fr);
 }
-.workspace select.staffStatus {
-  width: auto;
-  min-height: 36px;
-  padding: 5px 10px;
-  border-radius: 20px;
-  background: #e2f4ea;
-  color: #087443;
-  border-color: #c9e6d7;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.workspace select.staffStatus[data-disabled="true"] {
-  color: #8a3326;
-  background: #fff0eb;
-  border-color: #efd3c9;
-}
 .staffDialog .tools {
   justify-content: space-between;
 }
@@ -1212,25 +1195,10 @@ dialog.productView::-webkit-scrollbar { display: none; }
   color: white;
 }
 
-.productStatus { display: inline-block; position: relative; }
-.workspace .productStatus select.staffStatus {
-  appearance: none;
-  padding: 5px 36px 5px 14px;
-}
-.productStatus svg {
-  position: absolute;
-  right: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  pointer-events: none;
-}
-.productStatus:has([data-disabled="true"]) { color: #8a3326; }
-.productStatus { color: #087443; }
-
 .admin-area :is(button, select):disabled, .admin-area a[aria-disabled="true"] { opacity: .6; cursor: not-allowed; }
 .admin-area a[aria-disabled="true"] { pointer-events: none; }
 
-.productStatus .statusSaving { position: absolute; left: 0; top: 100%; width: 100%; text-align: center; color: #665840; font-size: 10px; }
+
 
 .admin-auth .loginError {
   display: flex;
@@ -1272,9 +1240,10 @@ dialog.productView::-webkit-scrollbar { display: none; }
 }
 .orderFilters label:first-child { min-width: 0; }
 .orderFilters label select { flex: 1; width: 100%; min-width: 0; text-overflow: ellipsis; }
-.orderStatus.tag { position: relative; padding: 0; }
-.orderStatus.Shipped { background: #f4e7cb; color: #805315; }
-.admin-area .orderStatus select {
+.tableStatus.tag { position: relative; padding: 0; }
+.tableStatus.Disabled {background:#fff0eb;color:#8a3326}
+.tableStatus.Shipped { background: #f4e7cb; color: #805315; }
+.admin-area .tableStatus select {
   appearance: none;
   background: transparent;
   color: inherit;
@@ -1284,14 +1253,12 @@ dialog.productView::-webkit-scrollbar { display: none; }
   padding: 5px 32px 5px 12px;
   width: auto;
   font: inherit;
+  min-width: calc(5.5em + 44px);
   cursor: pointer;
 }
-.orderStatus option { color: #20332d; background: white; }
-.orderStatus svg { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; }
-.admin-area .orderStatus small[role="status"] {
-  position: absolute; top: 100%; left: 0; width: 100%; padding: 0; margin: 0;
-  background: transparent; font-size: 10px; text-align: center; color: #675f51;
-}
+.tableStatus option { color: #20332d; background: white; }
+.tableStatus svg { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+
 @media (max-width: 1120px) {
   .filters.orderFilters { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .orderFilters label:first-child { grid-column: 1 / -1; }
@@ -1449,7 +1416,7 @@ html:has(.adminDrawer[open]) { overflow: hidden; }
   .mjHead .tools:has(> .desktopAlerts:only-child) { display: none; }
   .admin-area :is(input,textarea,select):not([type=checkbox]) { font-size: 16px; }
   .workspace .mjHead .tools > :is(button,.btn) { min-height: 44px; padding-inline: 14px; }
-  .admin-area .orderStatus select, .admin-area .staffStatus { font-size: 13px; min-height: 38px; }
+  .admin-area .tableStatus select { font-size: 13px; min-height: 38px; }
   .mjHead { margin-bottom: 18px; }
 }
 .adminRecords { container: adminRecords / inline-size; }

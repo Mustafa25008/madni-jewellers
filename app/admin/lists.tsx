@@ -51,13 +51,12 @@ function OrderStatus({ order, label, notify, report }: {
   }
   return (
     <>
-    <span className={"orderStatus tag " + shown} title={held ? "Verify payment in order details first" : undefined}>
+    <span className={"tableStatus tag " + shown} title={held ? "Verify payment in order details first" : undefined}>
       <select aria-label={"Order status for " + label + (held ? " — awaiting payment verification" : "")} disabled={busy || choices.length < 2} aria-busy={busy}
         value={shown} onChange={event => change(event.target.value)}>
         {choices.map(state => <option key={state}>{state}</option>)}
       </select>
       <ChevronDown aria-hidden="true" size={15} />
-      {busy && <small role="status">Updating…</small>}
     </span>
     {cancel && <RequestDialog staff operation="cancel" order={{_id:id,orderNumber:label,status:value}} close={ok => {
       setCancel(false);
@@ -511,15 +510,14 @@ export function Lists({
                     </div>
                   </div>
                 ) : products && headers[i] === "Status" ? (
-                  <span className="productStatus">
-                    <select className="staffStatus" disabled={changing.has(r.key)} aria-label={"Status for " + r.cells[0]}
-                      value={v} aria-busy={changing.has(r.key)} data-disabled={v === "Disabled"}
+                  <span className={"tableStatus tag " + v}>
+                    <select disabled={changing.has(r.key)} aria-label={"Status for " + r.cells[0]}
+                      value={v} aria-busy={changing.has(r.key)}
                       onChange={e => void updateStatus(r.key, e.target.value === "Active")}>
                       <option>Active</option>
                       <option>Disabled</option>
                     </select>
-                    <ChevronDown size={16} aria-hidden="true" />
-                    {changing.has(r.key) && <small className="statusSaving">Updating…</small>}
+                    <ChevronDown size={15} aria-hidden="true" />
                   </span>
                 ) : orders && headers[i] === "Status" ? (
                   <OrderStatus order={d.orders.find(o=>o._id===r.key)!} label={r.cells[0]} notify={notify} report={setStatusError} />

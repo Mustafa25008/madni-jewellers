@@ -1,6 +1,7 @@
 import { backendGet } from "../../lib/backend";
 import Link from "next/link";
 import { Icon, categories } from "../../components/site";
+import { CategoryLoop } from "../../components/category-loop";
 import { getCollection } from "../../lib/store";
 import { ProductGrid } from "../../components/product-card";
 import { ProductImage } from "../../components/product-image";
@@ -71,11 +72,11 @@ export default async function Home() {
       <section className="container section">
         <small>Collections</small>
         <h2>Shop by category</h2>
-        <div className="categories">
-          {categories.map((name, index) => {
+        <CategoryLoop>
+          {[...categories, "Nosepin"].map((name, index) => {
             const piece = collection.items.find((item) => item.category === name && item.imageUrl);
             return (
-              <Link href={`/catalog?category=${name}`} key={name}>
+              <Link href={`/catalog?category=${name}`} key={name} draggable={false}>
                 <div className={`tone${index}`}>
                   {piece ? (
                     <ProductImage product={piece} width={384} sizes="(max-width:760px) 28vw, 200px" />
@@ -88,7 +89,7 @@ export default async function Home() {
               </Link>
             );
           })}
-        </div>
+        </CategoryLoop>
       </section>
       <section className="container section">
         <small>Just in</small>
